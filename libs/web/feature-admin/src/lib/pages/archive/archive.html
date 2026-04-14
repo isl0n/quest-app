@@ -1,0 +1,219 @@
+<div class="space-y-6">
+  <qa-page-header
+    title="Архив результатов"
+    subtitle="Результаты, которые были перенесены в архив. Используйте поиск по пользователю, квесту, администратору и причине."
+  ></qa-page-header>
+
+  <qa-list-controls-panel
+    title="Фильтры и сортировка"
+    [description]="
+      'Выберите нужные параметры и нажмите «Применить», когда будете готовы.'
+    "
+    [expanded]="controlsExpanded()"
+    [applyDisabled]="!store.isDirty() || store.isLoading()"
+    [refreshDisabled]="store.isLoading()"
+    [resetDisabled]="store.isLoading()"
+    [toggleDisabled]="store.isLoading()"
+    [highlightActiveControls]="hasCustomAppliedControls()"
+    [highlightActiveControlsLabel]="highlightActiveControlsLabel()"
+    (applyClicked)="applyView()"
+    (refreshClicked)="refresh()"
+    (resetClicked)="resetView()"
+    (expandedChange)="onControlsExpandedChange($event)"
+  >
+    <div
+      qaListControlsSummary
+      class="qa-archive__summary"
+    >
+      @for (item of summaryItems(); track item.key) {
+        <span class="qa-archive__badge qa-archive__summary-badge">
+          <span class="qa-archive__summary-label">{{ item.label }}:</span>
+          <span class="qa-archive__summary-value">{{ item.value }}</span>
+        </span>
+      }
+    </div>
+
+    <div qaListControlsBody>
+      <div class="grid gap-3 lg:grid-cols-2 xl:grid-cols-4">
+        <label class="qa-archive__field">
+          <span class="qa-archive__label">Имя пользователя</span>
+          <input
+            class="qa-archive__control"
+            type="text"
+            placeholder="Например, Роман"
+            [value]="store.view().userNameContains"
+            (input)="onUserNameInput($event)"
+            (keydown)="onFilterKeydown($event)"
+          />
+        </label>
+
+        <label class="qa-archive__field">
+          <span class="qa-archive__label">Название квеста</span>
+          <input
+            class="qa-archive__control"
+            type="text"
+            placeholder="Например, GraphQL Basics"
+            [value]="store.view().questTitleContains"
+            (input)="onQuestTitleInput($event)"
+            (keydown)="onFilterKeydown($event)"
+          />
+        </label>
+
+        <label class="qa-archive__field">
+          <span class="qa-archive__label">Архивировал</span>
+          <input
+            class="qa-archive__control"
+            type="text"
+            placeholder="Например, Alice"
+            [value]="store.view().archivedByUserNameContains"
+            (input)="onArchivedByUserNameInput($event)"
+            (keydown)="onFilterKeydown($event)"
+          />
+        </label>
+
+        <label class="qa-archive__field">
+          <span class="qa-archive__label">Причина содержит</span>
+          <input
+            class="qa-archive__control"
+            type="text"
+            placeholder="Например, истёк срок"
+            [value]="store.view().reasonContains"
+            (input)="onReasonInput($event)"
+            (keydown)="onFilterKeydown($event)"
+          />
+        </label>
+      </div>
+
+      <div class="grid gap-3 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+        <label class="qa-archive__field">
+          <span class="qa-archive__label">Сортировка</span>
+          <select
+            class="qa-archive__control"
+            [value]="sortingValue()"
+            (change)="onSortingChange($event)"
+          >
+            <option value="archivedAt:desc">
+              По дате архивации: сначала новые
+            </option>
+            <option value="archivedAt:asc">
+              По дате архивации: сначала старые
+            </option>
+            <option value="completedAt:desc">
+              По дате выполнения: сначала новые
+            </option>
+            <option value="completedAt:asc">
+              По дате выполнения: сначала старые
+            </option>
+            <option value="score:desc">По баллам: больше → меньше</option>
+            <option value="score:asc">По баллам: меньше → больше</option>
+            <option value="id:desc">По коду: больше → меньше</option>
+            <option value="id:asc">По коду: меньше → больше</option>
+          </select>
+        </label>
+
+        <div class="qa-archive__hint">
+          Выберите удобные параметры, чтобы быстрее найти нужную запись.
+        </div>
+      </div>
+    </div>
+  </qa-list-controls-panel>
+
+  @if (store.isLoading() && items().length === 0) {
+    <qa-loading-block label="Загружаем архив результатов…" />
+  } @else if (store.hasError()) {
+    <qa-error-block
+      title="Не удалось загрузить архив результатов"
+      [message]="store.errorMessage()"
+      (retry)="refresh()"
+    />
+  } @else if (store.isEmpty()) {
+    <qa-empty-state
+      icon="inventory_2"
+      title="Ничего не найдено"
+      message="Попробуйте изменить фильтры или сбросить параметры отображения."
+    >
+      <button
+        qaEmptyActions
+        type="button"
+        mat-stroked-button
+        (click)="resetView()"
+      >
+        Сбросить фильтры
+      </button>
+    </qa-empty-state>
+  } @else {
+    <section class="space-y-4">
+      <div class="space-y-1">
+        <h2 class="text-xl font-semibold">Архив</h2>
+      </div>
+
+      <div class="grid gap-2.5">
+        @for (item of items(); track item.id) {
+          <qa-card class="qa-archive__item-card">
+            <div class="qa-archive__item-row">
+              <div class="qa-archive__item-main">
+                <div class="qa-archive__item-heading">
+                  <a
+                    class="qa-archive__entity-link"
+                    [routerLink]="['/users', item.user.id]"
+                  >
+                    {{ item.user.userName }}
+                  </a>
+
+                  <span
+                    class="qa-archive__arrow"
+                    aria-hidden="true"
+                    >→</span
+                  >
+
+                  <a
+                    class="qa-archive__entity-link"
+                    [routerLink]="['/quests', item.quest.id]"
+                  >
+                    {{ item.quest.title }}
+                  </a>
+                </div>
+
+                <div class="qa-archive__item-meta-text">
+                  <span class="qa-archive__meta-item">
+                    Архивировал: {{ archivedByLabel(item) }}
+                  </span>
+                  <span
+                    class="qa-archive__meta-separator"
+                    aria-hidden="true"
+                    >•</span
+                  >
+                  <span class="qa-archive__meta-item">
+                    Причина: {{ reasonLabel(item) }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="qa-archive__item-badges">
+                <span class="qa-archive__badge">Баллы: {{ item.score }}</span>
+                <span class="qa-archive__badge">
+                  Выполнено: {{ item.completedAt | date: 'dd.MM.yyyy, HH:mm' }}
+                </span>
+                <span class="qa-archive__badge">
+                  В архиве: {{ item.archivedAt | date: 'dd.MM.yyyy, HH:mm' }}
+                </span>
+              </div>
+            </div>
+          </qa-card>
+        }
+      </div>
+
+      <mat-paginator
+        class="qa-archive__paginator qa-mat-paginator-compact"
+        [length]="store.totalCount()"
+        [pageIndex]="store.effectiveAppliedView().pageIndex"
+        [pageSize]="store.effectiveAppliedView().pageSize"
+        [pageSizeOptions]="pageSizeOptions"
+        [showFirstLastButtons]="true"
+        [disabled]="store.isLoading()"
+        aria-label="Пагинация архива результатов"
+        (page)="onPageChange($event)"
+      />
+    </section>
+  }
+</div>

@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+.qa-login__headline {
+  margin: 0;
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-login__body {
+  margin: 0;
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-login__body_muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.qa-login__error {
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--mat-sys-error) 28%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--mat-sys-error-container) 34%,
+    var(--mat-sys-surface-container-high)
+  );
+  padding: 0.75rem 1rem;
+  color: var(--mat-sys-on-error-container);
+}

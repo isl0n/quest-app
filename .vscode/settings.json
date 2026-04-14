@@ -1,0 +1,31 @@
+{
+  "chatgpt.runCodexInWindowsSubsystemForLinux": true,
+  "jest.jestCommandLine": "npm run test:unit:api:vscode --",
+  "jest.rootPath": ".",
+  "jest.runMode": "on-demand",
+  "jest.useJest30": true,
+  "vitest.rootConfig": "vitest.config.ts",
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "never"
+    }
+  },
+  "[html]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "cSpell.words": [
+    "cuid",
+    "nestgraphql"
+  ],
+  "github-actions.workflows.pinned.workflows": [
+    ".github/workflows/ci.yml"
+  ]
+}

@@ -1,0 +1,9 @@
+query QuestPassStatus($id: ID!) {
+  questPassStatus(id: $id) {
+    questId
+    canStart
+    status
+    persistedOnComplete
+    existingResultId
+  }
+}

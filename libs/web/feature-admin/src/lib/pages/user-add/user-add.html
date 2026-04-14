@@ -1,0 +1,157 @@
+<div class="space-y-6">
+  <qa-page-header
+    title="Новый пользователь"
+    subtitle="Создайте пользователя и сразу откройте его страницу."
+  >
+    <a
+      qaPageActions
+      mat-stroked-button
+      [routerLink]="['/users']"
+    >
+      <mat-icon>arrow_back</mat-icon>
+      К списку
+    </a>
+  </qa-page-header>
+
+  <qa-card class="qa-user-add__card">
+    <div class="qa-user-add__layout">
+      <div class="qa-user-add__intro">
+        <h2 class="qa-user-add__section-title">Данные пользователя</h2>
+        <p class="qa-user-add__section-text">
+          По умолчанию будет выбрана роль «Пользователь». Пароль можно изменить позже.
+        </p>
+      </div>
+
+      <form
+        class="qa-user-add__form"
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+        novalidate
+      >
+        <div class="qa-user-add__fields">
+          <mat-form-field
+            appearance="outline"
+            class="w-full"
+          >
+            <mat-label>Имя пользователя</mat-label>
+            <input
+              matInput
+              type="text"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              [formControl]="userNameControl"
+            />
+
+            @if (getUserNameErrorMessage(); as errorMessage) {
+              <mat-error>{{ errorMessage }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field
+            appearance="outline"
+            class="w-full"
+          >
+            <mat-label>Email</mat-label>
+            <input
+              matInput
+              type="email"
+              autocomplete="email"
+              autocapitalize="none"
+              spellcheck="false"
+              [formControl]="emailControl"
+            />
+
+            @if (getEmailErrorMessage(); as errorMessage) {
+              <mat-error>{{ errorMessage }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field
+            appearance="outline"
+            class="w-full"
+          >
+            <mat-label>Пароль</mat-label>
+            <input
+              matInput
+              autocomplete="new-password"
+              [type]="hidePassword() ? 'password' : 'text'"
+              [formControl]="passwordControl"
+            />
+
+            <button
+              type="button"
+              mat-icon-button
+              matSuffix
+              [attr.aria-label]="
+                hidePassword() ? 'Показать пароль' : 'Скрыть пароль'
+              "
+              [attr.aria-pressed]="!hidePassword()"
+              [disabled]="isSubmitting()"
+              (click)="togglePasswordVisibility()"
+            >
+              <mat-icon>{{
+                hidePassword() ? 'visibility' : 'visibility_off'
+              }}</mat-icon>
+            </button>
+
+            @if (getPasswordErrorMessage(); as errorMessage) {
+              <mat-error>{{ errorMessage }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field
+            appearance="outline"
+            class="w-full"
+          >
+            <mat-label>Роль</mat-label>
+            <select
+              matNativeControl
+              [formControl]="roleControl"
+            >
+              <option [value]="Role.User">Пользователь</option>
+              <option [value]="Role.Admin">Администратор</option>
+            </select>
+          </mat-form-field>
+        </div>
+
+        @if (submitErrorMessage(); as errorMessage) {
+          <div
+            role="alert"
+            aria-live="polite"
+            class="qa-user-add__error"
+          >
+            {{ errorMessage }}
+          </div>
+        }
+
+        <div class="qa-user-add__actions">
+          <a
+            mat-button
+            [routerLink]="['/users']"
+          >
+            Отмена
+          </a>
+
+          <button
+            type="submit"
+            mat-flat-button
+            [disabled]="isSubmitting()"
+          >
+            <span class="qa-user-add__submit-content qa-inline-loading">
+              @if (isSubmitting()) {
+                <mat-progress-spinner
+                  diameter="18"
+                  mode="indeterminate"
+                ></mat-progress-spinner>
+                <span>Создаём…</span>
+              } @else {
+                <span>Создать пользователя</span>
+              }
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </qa-card>
+</div>

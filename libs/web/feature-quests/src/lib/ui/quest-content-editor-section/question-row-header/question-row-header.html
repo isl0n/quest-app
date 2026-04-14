@@ -1,0 +1,29 @@
+<div class="qa-quest-edit__question-row-header">
+  <div class="qa-quest-edit__question-main">
+    <div class="qa-quest-edit__question-order">#{{ questionOrder() }}</div>
+
+    <div class="qa-quest-edit__question-copy">
+      <p class="qa-quest-edit__question-text">{{ questionText() }}</p>
+    </div>
+  </div>
+
+  <div class="qa-quest-edit__question-side">
+    <div class="qa-quest-edit__question-summary">
+      <span class="qa-quest-edit__question-badge"> Ответов: {{ answerCount() }} </span>
+      <span class="qa-quest-edit__question-badge qa-quest-edit__question-badge_correct">
+        Правильных: {{ correctAnswerCount() }}
+      </span>
+    </div>
+
+    <button
+      type="button"
+      mat-stroked-button
+      class="qa-quest-edit__question-toggle"
+      [attr.aria-expanded]="isExpanded()"
+      (click)="handleToggle()"
+    >
+      <mat-icon>{{ isExpanded() ? 'expand_less' : 'expand_more' }}</mat-icon>
+      {{ isExpanded() ? 'Свернуть' : 'Раскрыть' }}
+    </button>
+  </div>
+</div>

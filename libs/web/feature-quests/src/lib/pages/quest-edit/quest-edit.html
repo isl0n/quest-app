@@ -1,0 +1,227 @@
+<div class="space-y-6">
+  <qa-page-header
+    title="Редактирование квеста"
+    subtitle="Обновите данные квеста и настройте доступ к нему."
+  >
+    <div
+      qaPageActions
+      class="qa-quest-edit__header-actions"
+    >
+      <a
+        mat-stroked-button
+        [routerLink]="['/quests']"
+      >
+        <mat-icon>arrow_back</mat-icon>
+        К списку
+      </a>
+
+      <a
+        mat-flat-button
+        [routerLink]="['/quests', questId()]"
+      >
+        <mat-icon>visibility</mat-icon>
+        К странице
+      </a>
+    </div>
+  </qa-page-header>
+
+  @if (isLoading()) {
+    <qa-loading-block label="Загружаем данные квеста…" />
+  } @else if (isNotFound()) {
+    <qa-not-found-block
+      title="Квест не найден"
+      message="Проверьте ссылку или вернитесь к списку квестов."
+      homeLink="/quests"
+      actionLabel="К списку квестов"
+    />
+  } @else if (loadErrorMessage(); as errorMessage) {
+    <qa-error-block
+      title="Не удалось загрузить квест"
+      [message]="errorMessage"
+      (retry)="reload()"
+    />
+  } @else if (quest(); as quest) {
+    <div class="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_320px]">
+      <qa-card class="qa-quest-edit__card">
+        <div class="qa-quest-edit__layout">
+          <div class="qa-quest-edit__intro">
+            <h2 class="qa-quest-edit__section-title">Основные данные</h2>
+            <p class="qa-quest-edit__section-text">
+              Здесь можно изменить название, описание и доступ к квесту. Вопросы и ответы редактируются ниже.
+            </p>
+          </div>
+
+          <form
+            class="qa-quest-edit__form"
+            [formGroup]="form"
+            (ngSubmit)="submit()"
+            novalidate
+          >
+            <div class="qa-quest-edit__fields">
+              <mat-form-field
+                appearance="outline"
+                class="w-full"
+              >
+                <mat-label>Название</mat-label>
+                <input
+                  matInput
+                  type="text"
+                  autocomplete="off"
+                  [formControl]="titleControl"
+                />
+
+                @if (getTitleErrorMessage(); as errorMessage) {
+                  <mat-error>{{ errorMessage }}</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field
+                appearance="outline"
+                class="w-full"
+              >
+                <mat-label>Описание</mat-label>
+                <textarea
+                  matInput
+                  rows="6"
+                  [formControl]="descriptionControl"
+                ></textarea>
+
+                @if (getDescriptionErrorMessage(); as errorMessage) {
+                  <mat-error>{{ errorMessage }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <div class="qa-quest-edit__publication-block">
+              <mat-slide-toggle [formControl]="isDraftControl">Черновик</mat-slide-toggle>
+
+              <p class="qa-quest-edit__publication-hint">
+                @if (isDraftValue()) {
+                  После сохранения квест останется скрыт для обычных пользователей.
+                } @else {
+                  После сохранения квест будет опубликован и станет доступен для прохождения.
+                }
+              </p>
+
+              <div
+                class="qa-quest-edit__publish-readiness"
+                [class.qa-quest-edit__publish-readiness--warning]="
+                  publishReadinessTone() === 'warning'
+                "
+                [class.qa-quest-edit__publish-readiness--ready]="
+                  publishReadinessTone() === 'ready'
+                "
+              >
+                <div class="qa-quest-edit__publish-readiness-header">
+                  <mat-icon>{{ publishReadinessIcon() }}</mat-icon>
+
+                  <div class="qa-quest-edit__publish-readiness-copy">
+                    <p class="qa-quest-edit__publish-readiness-title">
+                      {{ publishReadinessTitle() }}
+                    </p>
+                    <p class="qa-quest-edit__publish-readiness-text">
+                      {{ publishReadinessDescription() }}
+                    </p>
+                  </div>
+                </div>
+
+                @if (publishReadinessIssues().length > 0) {
+                  <ul class="qa-quest-edit__publish-readiness-list">
+                    @for (issue of publishReadinessIssues(); track issue.id) {
+                      <li class="qa-quest-edit__publish-readiness-item">
+                        <span class="qa-quest-edit__publish-readiness-item-title">
+                          {{ issue.title }}
+                        </span>
+                        <span class="qa-quest-edit__publish-readiness-item-text">
+                          {{ issue.details }}
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            </div>
+
+            @if (submitErrorMessage(); as errorMessage) {
+              <div
+                role="alert"
+                aria-live="polite"
+                class="qa-quest-edit__error"
+              >
+                {{ errorMessage }}
+              </div>
+            }
+
+            <div class="qa-quest-edit__actions">
+              <a
+                mat-button
+                [routerLink]="['/quests', quest.id]"
+              >
+                Отмена
+              </a>
+
+              <button
+                type="submit"
+                mat-flat-button
+                [disabled]="isSubmitting()"
+              >
+                <span class="qa-quest-edit__submit-content qa-inline-loading">
+                  @if (isSubmitting()) {
+                    <mat-progress-spinner
+                      diameter="18"
+                      mode="indeterminate"
+                    ></mat-progress-spinner>
+                    <span>Сохраняем…</span>
+                  } @else {
+                    <span>Сохранить изменения</span>
+                  }
+                </span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </qa-card>
+
+      <qa-card class="qa-quest-edit__meta-card">
+        <div class="qa-quest-edit__meta-section">
+          <h2 class="qa-quest-edit__section-title">Сейчас</h2>
+          <p class="qa-quest-edit__section-text">
+            Проверьте статус и основные сведения перед сохранением.
+          </p>
+        </div>
+
+        <div class="qa-quest-edit__status-badge">
+          {{ publicationStateLabel() }}
+        </div>
+
+        <dl class="qa-quest-edit__meta-list">
+          <div class="qa-quest-edit__meta-item">
+            <dt class="qa-quest-edit__meta-label">Создан</dt>
+            <dd class="qa-quest-edit__meta-value">
+              {{ quest.createdAt | date: 'dd.MM.yyyy, HH:mm' }}
+            </dd>
+          </div>
+
+          <div class="qa-quest-edit__meta-item">
+            <dt class="qa-quest-edit__meta-label">Автор</dt>
+            <dd class="qa-quest-edit__meta-value">{{ quest.author.userName }}</dd>
+            <dd class="qa-quest-edit__meta-secondary">{{ quest.author.email }}</dd>
+          </div>
+
+          <div class="qa-quest-edit__meta-item">
+            <dt class="qa-quest-edit__meta-label">Код квеста</dt>
+            <dd class="qa-quest-edit__meta-value">
+              <code class="qa-quest-edit__code">{{ quest.id }}</code>
+            </dd>
+          </div>
+        </dl>
+      </qa-card>
+    </div>
+
+    <qa-quest-content-editor-section
+      [quest]="quest"
+      [isPageSubmitting]="isSubmitting()"
+      (questMissing)="handleContentQuestMissing()"
+    />
+  }
+</div>

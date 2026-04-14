@@ -1,0 +1,37 @@
+# ~/.codex/rules/default.rules
+
+prefix_rule(
+  pattern = ["npm", "run", "lint"],
+  decision = "allow",
+  justification = "Разрешить запуск линтера"
+)
+
+prefix_rule(
+  pattern = ["npm", "run", "test"],
+  decision = "allow",
+  justification = "Разрешить запуск тестов"
+)
+
+prefix_rule(
+  pattern = ["npx", "nx", "lint"],
+  decision = "allow",
+  justification = "Разрешить Nx lint"
+)
+
+prefix_rule(
+  pattern = ["npx", "nx", "test"],
+  decision = "allow",
+  justification = "Разрешить Nx test"
+)
+
+prefix_rule(
+  pattern = ["pnpm", "nx", "lint"],
+  decision = "allow",
+  justification = "Разрешить Nx lint через pnpm"
+)
+
+prefix_rule(
+  pattern = ["pnpm", "nx", "test"],
+  decision = "allow",
+  justification = "Разрешить Nx test через pnpm"
+)

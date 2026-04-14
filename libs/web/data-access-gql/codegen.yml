@@ -1,0 +1,14 @@
+overwrite: true
+
+schema:
+  - libs/web/data-access-gql/schema.graphql
+
+documents:
+  - libs/web/data-access-gql/src/lib/graphql/**/*.graphql
+
+generates:
+  libs/web/data-access-gql/src/lib/generated/:
+    preset: client
+    plugins: []
+    presetConfig:
+      gqlTagName: gql

@@ -1,0 +1,196 @@
+<div class="space-y-6">
+  <qa-page-header
+    title="Редактирование пользователя"
+    subtitle="Обновите данные пользователя и сохраните изменения."
+  >
+    <div
+      qaPageActions
+      class="qa-user-edit__header-actions"
+    >
+      <a
+        mat-stroked-button
+        [routerLink]="['/users']"
+      >
+        <mat-icon>arrow_back</mat-icon>
+        К списку
+      </a>
+
+      <a
+        mat-flat-button
+        [routerLink]="['/users', userId()]"
+      >
+        <mat-icon>person</mat-icon>
+        К странице
+      </a>
+    </div>
+  </qa-page-header>
+
+  @if (store.isIdle() || store.isLoading()) {
+    <qa-loading-block label="Загружаем данные пользователя…" />
+  } @else if (store.isNotFound()) {
+    <qa-not-found-block
+      title="Пользователь не найден"
+      message="Проверьте ссылку или вернитесь к списку пользователей."
+      homeLink="/users"
+      actionLabel="К списку пользователей"
+    />
+  } @else if (store.hasError()) {
+    <qa-error-block
+      title="Не удалось загрузить данные пользователя"
+      [message]="store.errorMessage()"
+      (retry)="reload()"
+    />
+  } @else if (store.user(); as user) {
+    <div class="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_320px]">
+      <qa-card class="qa-user-edit__card">
+        <div class="qa-user-edit__layout">
+          <div class="qa-user-edit__intro">
+            <h2 class="qa-user-edit__section-title">Основные данные</h2>
+            <p class="qa-user-edit__section-text">
+              Здесь можно изменить имя пользователя, email и роль. Пароль меняется отдельно.
+            </p>
+          </div>
+
+          <form
+            class="qa-user-edit__form"
+            [formGroup]="form"
+            (ngSubmit)="submit()"
+            novalidate
+          >
+            <div class="qa-user-edit__fields">
+              <mat-form-field
+                appearance="outline"
+                class="w-full"
+              >
+                <mat-label>Имя пользователя</mat-label>
+                <input
+                  matInput
+                  type="text"
+                  autocomplete="username"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  [formControl]="userNameControl"
+                />
+
+                @if (getUserNameErrorMessage(); as errorMessage) {
+                  <mat-error>{{ errorMessage }}</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field
+                appearance="outline"
+                class="w-full"
+              >
+                <mat-label>Email</mat-label>
+                <input
+                  matInput
+                  type="email"
+                  autocomplete="email"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  [formControl]="emailControl"
+                />
+
+                @if (getEmailErrorMessage(); as errorMessage) {
+                  <mat-error>{{ errorMessage }}</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field
+                appearance="outline"
+                class="w-full"
+              >
+                <mat-label>Роль</mat-label>
+                <select
+                  matNativeControl
+                  [formControl]="roleControl"
+                >
+                  <option [value]="Role.User">Пользователь</option>
+                  <option [value]="Role.Admin">Администратор</option>
+                </select>
+              </mat-form-field>
+            </div>
+
+            @if (submitErrorMessage(); as errorMessage) {
+              <div
+                role="alert"
+                aria-live="polite"
+                class="qa-user-edit__error"
+              >
+                {{ errorMessage }}
+              </div>
+            }
+
+            <div class="qa-user-edit__actions">
+              <a
+                mat-button
+                [routerLink]="['/users', user.id]"
+              >
+                Отмена
+              </a>
+
+              <button
+                type="submit"
+                mat-flat-button
+                [disabled]="isSubmitting()"
+              >
+                <span class="qa-user-edit__submit-content qa-inline-loading">
+                  @if (isSubmitting()) {
+                    <mat-progress-spinner
+                      diameter="18"
+                      mode="indeterminate"
+                    ></mat-progress-spinner>
+                    <span>Сохраняем…</span>
+                  } @else {
+                    <span>Сохранить изменения</span>
+                  }
+                </span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </qa-card>
+
+      <qa-card class="qa-user-edit__meta-card">
+        <div class="qa-user-edit__meta-section">
+          <h2 class="qa-user-edit__section-title">Текущее состояние</h2>
+          <p class="qa-user-edit__section-text">
+            Проверьте основные данные перед сохранением.
+          </p>
+        </div>
+
+        <div class="qa-user-edit__role-badge">
+          {{ roleLabel() }}
+        </div>
+
+        <dl class="qa-user-edit__meta-list">
+          <div class="qa-user-edit__meta-item">
+            <dt class="qa-user-edit__meta-label">Код пользователя</dt>
+            <dd class="qa-user-edit__meta-value">
+              <code class="qa-user-edit__code">{{ user.id }}</code>
+            </dd>
+          </div>
+
+          <div class="qa-user-edit__meta-item">
+            <dt class="qa-user-edit__meta-label">Текущие результаты</dt>
+            <dd class="qa-user-edit__meta-value">{{ user._count.results }}</dd>
+          </div>
+
+          <div class="qa-user-edit__meta-item">
+            <dt class="qa-user-edit__meta-label">В архиве</dt>
+            <dd class="qa-user-edit__meta-value">
+              {{ user._count.archivedResults }}
+            </dd>
+          </div>
+
+          <div class="qa-user-edit__meta-item">
+            <dt class="qa-user-edit__meta-label">Квестов автора</dt>
+            <dd class="qa-user-edit__meta-value">
+              {{ user._count.authoredQuests }}
+            </dd>
+          </div>
+        </dl>
+      </qa-card>
+    </div>
+  }
+</div>

@@ -1,0 +1,48 @@
+<qa-card class="qa-result-card">
+  <div class="qa-result-card__row">
+    <div class="qa-result-card__main">
+      <h3 class="qa-result-card__title">{{ title() }}</h3>
+
+      @if (subtitle()) {
+        <div class="qa-result-card__subtitle">{{ subtitle() }}</div>
+      }
+    </div>
+
+    <div class="qa-result-card__meta">
+      <span class="qa-result-card__badge">
+        {{ completedAt() | date: 'dd.MM.yyyy, HH:mm' }}
+      </span>
+      <span class="qa-result-card__badge">Баллы: {{ score() }}</span>
+
+      @if (archiveVisible() || link()) {
+        <span class="qa-result-card__actions">
+          @if (archiveVisible()) {
+            <button
+              mat-icon-button
+              type="button"
+              class="qa-result-card__action"
+              [disabled]="archiveDisabled()"
+              [attr.aria-label]="archiveAriaLabel()"
+              [attr.title]="archiveTitle()"
+              (click)="requestArchive()"
+            >
+              <mat-icon>archive</mat-icon>
+            </button>
+          }
+
+          @if (link(); as link) {
+            <a
+              mat-icon-button
+              class="qa-result-card__action"
+              [routerLink]="link"
+              [attr.aria-label]="linkAriaLabel()"
+              [attr.title]="linkTitle()"
+            >
+              <mat-icon>arrow_forward</mat-icon>
+            </a>
+          }
+        </span>
+      }
+    </div>
+  </div>
+</qa-card>

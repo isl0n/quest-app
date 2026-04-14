@@ -1,0 +1,156 @@
+<section class="qa-quest-edit__content-section">
+  <div class="qa-quest-edit__content-header">
+    <div class="qa-quest-edit__content-copy">
+      <h2 class="qa-quest-edit__section-title">Вопросы и ответы</h2>
+      <p class="qa-quest-edit__section-text">
+        Добавляйте вопросы, редактируйте ответы и собирайте содержимое квеста в одном месте.
+      </p>
+    </div>
+
+    <div class="qa-quest-edit__content-side">
+      @if (contentStore.isRefreshing()) {
+        <div class="qa-quest-edit__sync-state" aria-live="polite">
+          <mat-progress-spinner diameter="16" mode="indeterminate"></mat-progress-spinner>
+          <span>Синхронизируем список…</span>
+        </div>
+      }
+
+      <dl class="qa-quest-edit__content-summary">
+        <div class="qa-quest-edit__content-summary-item">
+          <dt class="qa-quest-edit__meta-label">Вопросов</dt>
+          <dd class="qa-quest-edit__content-summary-value">
+            {{ contentStore.questionCount() }}
+          </dd>
+        </div>
+
+        <div class="qa-quest-edit__content-summary-item">
+          <dt class="qa-quest-edit__meta-label">Ответов</dt>
+          <dd class="qa-quest-edit__content-summary-value">
+            {{ contentStore.answerCount() }}
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  @if (contentStore.isLoading()) {
+    <qa-loading-block label="Загружаем вопросы и ответы…" />
+  } @else if (contentStore.hasError()) {
+    <qa-error-block
+      title="Не удалось загрузить вопросы и ответы"
+      [message]="contentStore.errorMessage() ?? 'Попробуйте обновить раздел ещё раз.'"
+      (retry)="reload()"
+    />
+  } @else if (contentStore.items().length > 0) {
+    <qa-card class="qa-quest-edit__content-card">
+      <div class="qa-quest-edit__question-list" role="list">
+        @for (item of contentStore.items(); track item.question.id) {
+          <qa-question-row
+            [questionId]="item.question.id"
+            [questionOrder]="item.question.order"
+            [questionText]="item.question.text"
+            [answerCount]="item.answerCount"
+            [correctAnswerCount]="item.correctAnswerCount"
+            [answers]="item.answers"
+            [isExpanded]="item.isExpanded"
+            [isEditing]="isQuestionEditing(item.question.id)"
+            [isAnswerCreateOpen]="isAnswerCreateOpen(item.question.id)"
+            [editingAnswerId]="editingAnswerId()"
+            [deletingAnswerId]="deletingAnswerId()"
+            [form]="questionUpdateForm"
+            [questionTextControl]="questionUpdateTextControl"
+            [questionOrderControl]="questionUpdateOrderControl"
+            [answerCreateForm]="answerCreateForm"
+            [answerTextControl]="answerTextControl"
+            [isCorrectControl]="answerIsCorrectControl"
+            [answerUpdateForm]="answerUpdateForm"
+            [answerUpdateTextControl]="answerUpdateTextControl"
+            [answerUpdateIsCorrectControl]="answerUpdateIsCorrectControl"
+            [questionTextErrorMessage]="getQuestionUpdateTextErrorMessage()"
+            [questionOrderErrorMessage]="getQuestionUpdateOrderErrorMessage()"
+            [answerTextErrorMessage]="getAnswerTextErrorMessage()"
+            [answerUpdateTextErrorMessage]="getAnswerUpdateTextErrorMessage()"
+            [submitErrorMessage]="questionUpdateSubmitErrorMessage()"
+            [answerSubmitErrorMessage]="answerSubmitErrorMessage()"
+            [answerUpdateSubmitErrorMessage]="answerUpdateSubmitErrorMessage()"
+            [isQuestionSubmitting]="isQuestionSubmitting()"
+            [isQuestionUpdating]="isQuestionUpdating()"
+            [isAnswerSubmitting]="isAnswerSubmitting()"
+            [isAnswerUpdating]="isAnswerUpdating()"
+            [isPageSubmitting]="isPageSubmitting()"
+            [hasPendingDelete]="deletingQuestionId() !== null || deletingAnswerId() !== null"
+            [isDeleting]="isQuestionDeleting(item.question.id)"
+            (toggleRequested)="toggleQuestion(item.question.id)"
+            (startEdit)="startQuestionEdit(item.question)"
+            (startAnswerEdit)="startAnswerEdit($event)"
+            (toggleAnswerCreate)="toggleAnswerCreatePanel(item.question.id)"
+            (cancelAnswerCreate)="closeAnswerCreatePanel()"
+            (submitAnswerCreate)="submitAnswerCreate(item.question.id)"
+            (cancelAnswerEdit)="cancelAnswerEdit()"
+            (submitAnswerUpdate)="submitAnswerUpdate($event)"
+            (confirmAnswerDelete)="confirmAnswerDelete(item, $event)"
+            (confirmDelete)="confirmQuestionDelete(item)"
+            (cancelEdit)="cancelQuestionEdit()"
+            (submitEdit)="submitQuestionUpdate(item.question.id)"
+          />
+        }
+      </div>
+
+      <p class="qa-quest-edit__content-note">
+        Изменения в этом разделе сохраняются без перезагрузки страницы.
+      </p>
+    </qa-card>
+  } @else {
+    <qa-empty-state
+      class="qa-quest-edit__content-empty-state"
+      title="Вопросов пока нет"
+      icon="quiz"
+      [message]="
+        'Для квеста «' +
+        quest().title +
+        '» пока нет вопросов. Добавьте первый вопрос, чтобы начать наполнять квест.'
+      "
+    ></qa-empty-state>
+  }
+
+  <div class="qa-quest-edit__content-actions">
+    <button
+      type="button"
+      mat-flat-button
+      class="qa-quest-edit__create-question-action"
+      (click)="toggleQuestionCreatePanel()"
+    >
+      <mat-icon>{{ isQuestionCreatePanelOpen() ? 'close' : 'add_circle' }}</mat-icon>
+      {{ createQuestionActionLabel() }}
+    </button>
+
+    @if (hasExpandedQuestions()) {
+      <button
+        type="button"
+        mat-button
+        class="qa-quest-edit__collapse-all"
+        (click)="collapseAllQuestions()"
+      >
+        <mat-icon>unfold_less</mat-icon>
+        Свернуть все
+      </button>
+    }
+  </div>
+
+  @if (isQuestionCreatePanelOpen()) {
+    <qa-create-question-panel
+      [questTitle]="quest().title"
+      [nextQuestionOrder]="nextQuestionOrder()"
+      [form]="questionCreateForm"
+      [questionTextControl]="questionTextControl"
+      [questionOrderControl]="questionOrderControl"
+      [questionTextErrorMessage]="getQuestionTextErrorMessage()"
+      [questionOrderErrorMessage]="getQuestionOrderErrorMessage()"
+      [submitErrorMessage]="questionSubmitErrorMessage()"
+      [isQuestionSubmitting]="isQuestionSubmitting()"
+      [isPageSubmitting]="isPageSubmitting()"
+      (cancelRequested)="closeQuestionCreatePanel()"
+      (submitForm)="submitQuestionCreate()"
+    />
+  }
+</section>

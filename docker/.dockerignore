@@ -1,0 +1,16 @@
+# node
+node_modules
+dist
+tmp
+.cache
+
+# nx
+.nx
+
+# env (never copy into docker build context)
+.env
+.env.*
+
+# git
+.git
+.gitignore

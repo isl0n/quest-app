@@ -1,0 +1,76 @@
+<div #panelElement class="qa-quest-edit__answer-create-anchor">
+  <qa-card class="qa-quest-edit__answer-create-card">
+    <div class="qa-quest-edit__answer-create-panel">
+      <div class="qa-quest-edit__create-panel-copy">
+        <h4 class="qa-quest-edit__detail-title">Новый ответ</h4>
+        <p class="qa-quest-edit__detail-text">
+          Добавьте новый вариант ответа для вопроса #{{ questionOrder() }}. При необходимости сразу отметьте его как правильный.
+        </p>
+      </div>
+
+      <div class="qa-quest-edit__create-panel-meta">
+        <span class="qa-quest-edit__question-badge"> Вопрос: #{{ questionOrder() }} </span>
+        <span class="qa-quest-edit__question-badge">
+          {{ questionText() }}
+        </span>
+      </div>
+
+      <form
+        class="qa-quest-edit__create-form"
+        [formGroup]="form()"
+        (ngSubmit)="handleSubmit()"
+        novalidate
+      >
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Текст ответа</mat-label>
+          <textarea
+            #answerTextInput
+            matInput
+            rows="3"
+            [errorStateMatcher]="answerTextErrorStateMatcher"
+            [formControl]="answerTextControl()"
+          ></textarea>
+
+          @if (answerTextErrorMessage(); as errorMessage) {
+            <mat-error>{{ errorMessage }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-checkbox [formControl]="isCorrectControl()">
+          Отметить ответ как правильный
+        </mat-checkbox>
+
+        @if (submitErrorMessage(); as errorMessage) {
+          <div role="alert" aria-live="polite" class="qa-quest-edit__error">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <div class="qa-quest-edit__create-actions">
+          <button type="button" mat-button (click)="handleCancel()">Отмена</button>
+
+          <button
+            type="submit"
+            mat-flat-button
+            [disabled]="
+              isAnswerSubmitting() ||
+              isPageSubmitting() ||
+              isQuestionUpdating() ||
+              hasPendingDelete()
+            "
+          >
+            <span class="qa-quest-edit__submit-content qa-inline-loading">
+              @if (isAnswerSubmitting()) {
+                <mat-progress-spinner diameter="18" mode="indeterminate"></mat-progress-spinner>
+                <span>Сохраняем…</span>
+              } @else {
+                <mat-icon>save</mat-icon>
+                <span>Создать ответ</span>
+              }
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </qa-card>
+</div>

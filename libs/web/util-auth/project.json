@@ -1,0 +1,24 @@
+{
+  "name": "web-util-auth",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/web/util-auth/src",
+  "prefix": "qa",
+  "projectType": "library",
+  "tags": [
+    "scope:web",
+    "type:util"
+  ],
+  "targets": {
+    "test": {
+      "executor": "@nx/angular:unit-test",
+      "options": {
+        "buildTarget": "web:build:development",
+        "runner": "vitest",
+        "tsConfig": "libs/web/util-auth/tsconfig.spec.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

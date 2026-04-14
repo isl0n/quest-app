@@ -1,0 +1,17 @@
+query Quest($id: ID!) {
+  quest(id: $id) {
+    id
+    title
+    description
+    createdAt
+    isDraft
+    author {
+      id
+      userName
+      email
+    }
+    _count {
+      questions
+    }
+  }
+}

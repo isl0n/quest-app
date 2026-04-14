@@ -1,0 +1,239 @@
+<div class="space-y-6">
+  <qa-page-header
+    title="Квесты"
+    [subtitle]="subtitle()"
+  >
+    @if (store.isAdmin()) {
+      <div
+        qaPageActions
+        class="qa-quests-list__header-actions"
+      >
+        <a
+          mat-button
+          [routerLink]="['/quests', 'import']"
+        >
+          <mat-icon>upload_file</mat-icon>
+          Импорт
+        </a>
+
+        <a
+          mat-flat-button
+          [routerLink]="['/quests', 'add']"
+        >
+          <mat-icon>add</mat-icon>
+          Добавить
+        </a>
+      </div>
+    }
+  </qa-page-header>
+
+  <qa-list-controls-panel
+    title="Фильтры и сортировка"
+    [description]="
+      'Выберите нужные параметры и нажмите «Применить». Панель можно свернуть в любой момент.'
+    "
+    [expanded]="controlsExpanded()"
+    [applyDisabled]="!store.isDirty() || store.isLoading()"
+    [refreshDisabled]="store.isLoading()"
+    [resetDisabled]="store.isLoading()"
+    [toggleDisabled]="store.isLoading()"
+    [highlightActiveControls]="hasCustomAppliedControls()"
+    [highlightActiveControlsLabel]="highlightActiveControlsLabel()"
+    (applyClicked)="applyView()"
+    (refreshClicked)="refresh()"
+    (resetClicked)="resetView()"
+    (expandedChange)="onControlsExpandedChange($event)"
+  >
+    <div
+      qaListControlsSummary
+      class="qa-quests-list__summary"
+    >
+      @for (item of summaryItems(); track item.key) {
+        <span class="qa-quests-list__badge qa-quests-list__summary-badge">
+          <span class="qa-quests-list__summary-label">{{ item.label }}:</span>
+          <span class="qa-quests-list__summary-value">{{ item.value }}</span>
+        </span>
+      }
+    </div>
+
+    <div qaListControlsBody>
+      <div class="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_220px_220px]">
+        <label class="qa-quests-list__field lg:col-span-1">
+          <span class="qa-quests-list__label">Поиск по названию</span>
+          <input
+            class="qa-quests-list__control"
+            type="text"
+            placeholder="Например, Космос"
+            [value]="store.view().titleContains"
+            (input)="onTitleInput($event)"
+            (keydown)="onTitleKeydown($event)"
+          />
+        </label>
+
+        <label class="qa-quests-list__field">
+          <span class="qa-quests-list__label">Сортировка</span>
+          <select
+            class="qa-quests-list__control"
+            [value]="sortingValue()"
+            (change)="onSortingChange($event)"
+          >
+            <option value="createdAt:desc">Сначала новые</option>
+            <option value="createdAt:asc">Сначала старые</option>
+            <option value="title:asc">По названию: А → Я</option>
+            <option value="title:desc">По названию: Я → А</option>
+          </select>
+        </label>
+
+        @if (store.isAdmin()) {
+          <label class="qa-quests-list__field">
+            <span class="qa-quests-list__label">Статус</span>
+            <select
+              class="qa-quests-list__control"
+              [value]="draftFilterValue()"
+              (change)="onDraftFilterChange($event)"
+            >
+              <option value="all">Все</option>
+              <option value="published">Только опубликованные</option>
+              <option value="draft">Только черновики</option>
+            </select>
+          </label>
+        }
+      </div>
+    </div>
+  </qa-list-controls-panel>
+
+  @if (store.isLoading() && store.items().length === 0) {
+    <qa-loading-block label="Загружаем список квестов…" />
+  } @else if (store.hasError()) {
+    <qa-error-block
+      title="Не удалось загрузить список квестов"
+      [message]="store.errorMessage()"
+      (retry)="refresh()"
+    />
+  } @else if (store.isEmpty()) {
+    <qa-empty-state
+      icon="search_off"
+      title="Квесты не найдены"
+      message="Попробуйте изменить поиск или сбросить фильтры."
+    >
+      <button
+        qaEmptyActions
+        type="button"
+        mat-stroked-button
+        (click)="resetView()"
+      >
+        Сбросить фильтры
+      </button>
+
+      @if (store.isAdmin()) {
+        <a
+          qaEmptyActions
+          mat-button
+          [routerLink]="['/quests', 'import']"
+        >
+          Импортировать
+        </a>
+      }
+      
+      @if (store.isAdmin()) {
+        <a
+          qaEmptyActions
+          mat-flat-button
+          [routerLink]="['/quests', 'add']"
+        >
+          Добавить квест
+        </a>
+      }
+    </qa-empty-state>
+  } @else {
+    <section class="space-y-4">
+      <div class="space-y-1">
+        <h2 class="text-xl font-semibold">Список</h2>
+        <p class="qa-quests-list__section-description text-sm">
+          Выберите квест, чтобы открыть его страницу и начать прохождение.
+        </p>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        @for (quest of store.items(); track quest.id) {
+          <qa-card
+            class="qa-quests-list__card h-full"
+            [class.qa-quests-list__card_selected]="
+              store.view().selectedQuestId === quest.id
+            "
+          >
+            <a
+              class="qa-quests-list__card-link"
+              [routerLink]="['/quests', quest.id]"
+              [attr.aria-label]="
+                'Открыть квест «' + quest.title + '»'
+              "
+              (click)="selectQuest(quest.id)"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div class="space-y-1 min-w-0">
+                  <h2 class="text-lg font-semibold leading-6">
+                    {{ quest.title }}
+                  </h2>
+                  <div class="qa-quests-list__meta text-sm">
+                    {{ quest.createdAt | date: 'dd.MM.yyyy, HH:mm' }}
+                  </div>
+                </div>
+
+                @if (quest.isDraft) {
+                  <span
+                    class="qa-quests-list__badge qa-quests-list__badge_draft"
+                  >
+                    Черновик
+                  </span>
+                }
+              </div>
+
+              <div
+                class="qa-quests-list__author qa-quests-list__section-description text-sm"
+              >
+                <span class="qa-quests-list__author-label">Автор:</span>
+
+                <span class="qa-quests-list__author-name">
+                  {{ quest.author.userName }}
+                </span>
+              </div>
+
+              <p
+                class="qa-quests-list__description qa-quests-list__section-description text-sm"
+              >
+                {{ quest.description || 'Описание пока не добавлено.' }}
+              </p>
+
+              <div class="flex flex-wrap gap-2">
+                <span class="qa-quests-list__badge">
+                  Вопросов: {{ quest._count.questions }}
+                </span>
+
+                @if (store.view().selectedQuestId === quest.id) {
+                  <span
+                    class="qa-quests-list__badge qa-quests-list__badge_selected"
+                  >
+                    Выбран
+                  </span>
+                }
+              </div>
+            </a>
+          </qa-card>
+        }
+      </div>
+
+      <mat-paginator
+        class="qa-quests-list__paginator qa-mat-paginator-compact"
+        [length]="store.totalCount()"
+        [pageIndex]="store.appliedView().pageIndex"
+        [pageSize]="store.appliedView().pageSize"
+        [pageSizeOptions]="pageSizeOptions"
+        [showFirstLastButtons]="true"
+        [disabled]="store.isLoading()"
+        aria-label="Пагинация списка квестов"
+        (page)="onPageChange($event)"
+      />
+    </section>
+  }
+</div>

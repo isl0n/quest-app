@@ -1,0 +1,12 @@
+mutation QuestImport($input: QuestImportInput!) {
+  questImport(input: $input) {
+    importedCount
+    quests {
+      id
+      title
+      description
+      createdAt
+      isDraft
+    }
+  }
+}

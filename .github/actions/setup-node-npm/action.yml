@@ -1,0 +1,21 @@
+name: Setup Node And Npm
+description: Checkout-independent workspace bootstrap for GitHub Actions jobs
+
+inputs:
+  node-version:
+    description: Node.js version to install
+    required: false
+    default: 24
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v5
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci

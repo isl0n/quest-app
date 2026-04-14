@@ -1,0 +1,6 @@
+fragment QuestionAdminFields on Question {
+  id
+  questId
+  order
+  text
+}

@@ -1,0 +1,30 @@
+mutation QuestImportPreview($input: QuestImportInput!) {
+  questImportPreview(input: $input) {
+    valid
+    questsCount
+    questionsCount
+    answersCount
+    errors {
+      code
+      message
+      path
+    }
+    warnings {
+      code
+      message
+      path
+    }
+    preview {
+      title
+      description
+      questionsCount
+      answersCount
+      correctAnswersCount
+      questions {
+        text
+        answersCount
+        correctAnswersCount
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+mutation QuestionCreate($input: QuestionCreateInput!) {
+  questionCreate(input: $input) {
+    ...QuestionAdminFields
+  }
+}

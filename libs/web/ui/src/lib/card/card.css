@@ -1,0 +1,9 @@
+:host {
+  display: block;
+  border-radius: 1rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-low);
+  padding: 1.5rem;
+  color: var(--mat-sys-on-surface);
+  box-shadow: var(--mat-sys-level1);
+}

@@ -1,0 +1,21 @@
+{
+  "recommendations": [
+    "openai.chatgpt",
+    "ms-vscode-remote.remote-wsl",
+    "nrwl.angular-console",
+    "angular.ng-template",
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+    "GraphQL.vscode-graphql",
+    "Prisma.prisma",
+    "bradlc.vscode-tailwindcss",
+    "ms-azuretools.vscode-docker",
+    "firsttris.vscode-jest-runner",
+    "ms-playwright.playwright",
+    "streetsidesoftware.code-spell-checker"
+  ],
+  "unwantedRecommendations": [
+    "HookyQR.beautify",
+    "rvest.vs-code-prettier-eslint"
+  ]
+}

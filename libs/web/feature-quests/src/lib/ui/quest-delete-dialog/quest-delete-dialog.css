@@ -1,0 +1,50 @@
+:host {
+  display: block;
+  max-width: 100%;
+}
+
+.qa-quest-delete-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(30rem, calc(100vw - 2rem));
+  max-width: 100%;
+  min-width: 0;
+  padding-top: 0.25rem;
+  overflow-x: hidden;
+}
+
+.qa-quest-delete-dialog__message {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.95rem;
+  line-height: 1.5rem;
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-quest-delete-dialog__hint {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.qa-quest-delete-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.qa-quest-delete-dialog__confirm {
+  background: color-mix(in srgb, var(--mat-sys-error) 88%, black 12%);
+  color: var(--mat-sys-on-error);
+}
+
+@media (max-width: 640px) {
+  .qa-quest-delete-dialog {
+    width: calc(100vw - 1.5rem);
+  }
+}

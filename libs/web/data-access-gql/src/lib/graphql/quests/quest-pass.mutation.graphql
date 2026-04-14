@@ -1,0 +1,8 @@
+mutation QuestPass($input: PassQuestInput!) {
+  questPass(input: $input) {
+    persisted
+    questResultId
+    score
+    total
+  }
+}

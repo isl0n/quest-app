@@ -1,0 +1,7 @@
+@if (authSession.shouldBlockUi()) {
+  <div class="mx-auto max-w-md p-4">
+    <qa-loading-block label="Восстанавливаем сессию…"></qa-loading-block>
+  </div>
+} @else {
+  <router-outlet></router-outlet>
+}

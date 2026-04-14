@@ -1,0 +1,121 @@
+<div class="min-h-dvh flex items-center justify-center p-6">
+  <div class="w-full max-w-md">
+    <qa-card>
+      <div class="space-y-6">
+        <div class="flex items-start justify-between gap-4">
+          <div class="space-y-2">
+            <h1 class="qa-login__headline text-2xl font-semibold tracking-tight">
+              Вход
+            </h1>
+
+            <p class="qa-login__body qa-login__body_muted text-sm">
+              Войдите, чтобы продолжить.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            mat-icon-button
+            [attr.aria-label]="themeToggleAriaLabel()"
+            [attr.aria-pressed]="isDarkTheme()"
+            (click)="toggleTheme()"
+          >
+            <mat-icon>{{
+              isDarkTheme() ? 'light_mode' : 'dark_mode'
+            }}</mat-icon>
+          </button>
+        </div>
+
+        <form
+          class="space-y-4"
+          autocomplete="on"
+          (submit)="doLogin($event)"
+          novalidate
+        >
+          <mat-form-field
+            appearance="outline"
+            class="w-full"
+          >
+            <mat-label>Email</mat-label>
+            <input
+              matInput
+              type="email"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              [formField]="loginForm.email"
+            />
+
+            @if (emailErrorMessage(); as errorMessage) {
+              <mat-error>{{ errorMessage }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field
+            appearance="outline"
+            class="w-full"
+          >
+            <mat-label>Пароль</mat-label>
+            <input
+              matInput
+              autocomplete="current-password"
+              [type]="hidePassword() ? 'password' : 'text'"
+              [formField]="loginForm.password"
+            />
+
+            <button
+              type="button"
+              mat-icon-button
+              matSuffix
+              [attr.aria-label]="
+                hidePassword() ? 'Показать пароль' : 'Скрыть пароль'
+              "
+              [attr.aria-pressed]="!hidePassword()"
+              [disabled]="isBusy()"
+              (click)="togglePasswordVisibility()"
+            >
+              <mat-icon>{{
+                hidePassword() ? 'visibility' : 'visibility_off'
+              }}</mat-icon>
+            </button>
+
+            @if (passwordErrorMessage(); as errorMessage) {
+              <mat-error>{{ errorMessage }}</mat-error>
+            }
+          </mat-form-field>
+
+          @if (submitErrorMessage(); as errorMessage) {
+            <div
+              role="alert"
+              aria-live="polite"
+              class="qa-login__error text-sm"
+            >
+              {{ errorMessage }}
+            </div>
+          }
+
+          <button
+            type="submit"
+            mat-flat-button
+            class="w-full"
+            [disabled]="isBusy()"
+          >
+            <span class="qa-inline-loading">
+              @if (isBusy()) {
+                <mat-progress-spinner
+                  diameter="18"
+                  mode="indeterminate"
+                ></mat-progress-spinner>
+                <span>Входим…</span>
+              } @else {
+                <span>Войти</span>
+              }
+            </span>
+          </button>
+        </form>
+
+        <p class="qa-login__body qa-login__body_muted text-xs">Если возникли сложности со входом, обратитесь к администратору.</p>
+      </div>
+    </qa-card>
+  </div>
+</div>

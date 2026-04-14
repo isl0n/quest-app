@@ -1,0 +1,9 @@
+mutation QuestCreate($input: QuestCreateInput!) {
+  questCreate(input: $input) {
+    id
+    title
+    description
+    createdAt
+    isDraft
+  }
+}

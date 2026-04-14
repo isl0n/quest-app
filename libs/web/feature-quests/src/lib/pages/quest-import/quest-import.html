@@ -1,0 +1,351 @@
+<div class="space-y-6" data-testid="quest-import-page">
+  <qa-page-header
+    title="Импорт квестов"
+    subtitle="Загрузите файл, проверьте данные и добавьте новые квесты."
+  >
+    <div
+      qaPageActions
+      class="qa-quest-import__header-actions"
+    >
+      <a
+        mat-button
+        [routerLink]="['/quests', 'add']"
+      >
+        <mat-icon>add</mat-icon>
+        Создать вручную
+      </a>
+
+      <a
+        mat-button
+        href="/examples/quest-import-template.v1.json"
+        download="quest-import-template.v1.json"
+      >
+        <mat-icon>download</mat-icon>
+        Скачать шаблон
+      </a>
+
+      <a
+        mat-stroked-button
+        [routerLink]="['/quests']"
+      >
+        <mat-icon>arrow_back</mat-icon>
+        К списку
+      </a>
+    </div>
+  </qa-page-header>
+
+  <qa-card class="qa-quest-import__card">
+    <div class="qa-quest-import__layout">
+      <div class="qa-quest-import__intro">
+        <h2 class="qa-quest-import__section-title">Файл импорта</h2>
+        <p class="qa-quest-import__section-text">
+          Поддерживается файл JSON формата <code>version = 1</code>. Все квесты из файла добавляются как черновики. В одном файле можно загрузить до {{ maxFileSizeLabel }} и не более {{ maxQuestsPerFile }} квестов.
+        </p>
+        <p class="qa-quest-import__section-text">
+          Выберите файл вручную или перетащите его в область ниже. Для быстрого старта доступен шаблон с примером готовой структуры.
+        </p>
+      </div>
+
+      <div class="qa-quest-import__picker-block">
+        <input
+          #fileInput
+          data-testid="quest-import-file-input"
+          class="qa-quest-import__file-input"
+          type="file"
+          accept=".json,application/json"
+          [disabled]="isBusy()"
+          (change)="onFileSelected($event)"
+        />
+
+        <div class="qa-quest-import__picker-actions">
+          <button
+            type="button"
+            data-testid="quest-import-select-file-button"
+            mat-stroked-button
+            [disabled]="isBusy()"
+            (click)="openFilePicker(fileInput)"
+          >
+            <mat-icon>description</mat-icon>
+            {{ selectedFile() ? 'Выбрать другой файл' : 'Выбрать файл' }}
+          </button>
+
+          @if (selectedFile()) {
+            <button
+              type="button"
+              mat-button
+              [disabled]="isBusy()"
+              (click)="clearSelectedFile(fileInput)"
+            >
+              Очистить
+            </button>
+          }
+        </div>
+
+        <div
+          data-testid="quest-import-drop-zone"
+          class="qa-quest-import__drop-zone"
+          role="button"
+          tabindex="0"
+          [attr.aria-disabled]="isBusy()"
+          [class.qa-quest-import__drop-zone_active]="isDropZoneActive()"
+          [class.qa-quest-import__drop-zone_disabled]="isBusy()"
+          (click)="openFilePicker(fileInput)"
+          (keydown)="onDropZoneKeydown($event, fileInput)"
+          (dragenter)="onDropZoneDragEnter($event)"
+          (dragover)="onDropZoneDragOver($event)"
+          (dragleave)="onDropZoneDragLeave($event)"
+          (drop)="onDropZoneDrop($event)"
+        >
+          @if (selectedFile(); as file) {
+            <div class="qa-quest-import__selected-file">
+              <div class="qa-quest-import__selected-file-header">
+                <mat-icon>draft</mat-icon>
+
+                <div class="qa-quest-import__selected-file-copy">
+                  <p class="qa-quest-import__selected-file-title">{{ file.name }}</p>
+                  @if (selectedFileSizeLabel(); as fileSizeLabel) {
+                    <p class="qa-quest-import__selected-file-meta">
+                      Размер: {{ fileSizeLabel }}
+                    </p>
+                  }
+                </div>
+              </div>
+
+              <ul class="qa-quest-import__hint-list">
+                <li>Сначала проверьте файл, а затем запускайте импорт.</li>
+                <li>Все новые квесты будут добавлены как черновики.</li>
+                <li>В одном файле поддерживается до {{ maxFileSizeLabel }} и не более {{ maxQuestsPerFile }} квестов.</li>
+                <li>При необходимости можно быстро заменить файл, перетащив другой в эту область.</li>
+                
+              </ul>
+            </div>
+          } @else {
+            <div class="qa-quest-import__placeholder">
+              <mat-icon>upload_file</mat-icon>
+              <div class="qa-quest-import__placeholder-copy">
+                <p class="qa-quest-import__placeholder-title">Файл не выбран</p>
+                <p class="qa-quest-import__placeholder-text">
+                  Перетащите файл в эту область или нажмите сюда, чтобы выбрать его вручную.
+                </p>
+              </div>
+            </div>
+          }
+
+          <p class="qa-quest-import__drop-zone-text">
+            Поддерживается один файл JSON формата <code>version = 1</code>, до {{ maxFileSizeLabel }} и не более {{ maxQuestsPerFile }} квестов.
+          </p>
+        </div>
+
+        @if (actionErrorMessage(); as actionErrorMessage) {
+          <p
+            class="qa-quest-import__error"
+            data-testid="quest-import-action-error"
+          >
+            {{ actionErrorMessage }}
+          </p>
+        }
+
+        <div class="qa-quest-import__actions">
+          <button
+            type="button"
+            data-testid="quest-import-preview-button"
+            mat-stroked-button
+            [disabled]="!canPreview()"
+            (click)="previewImport()"
+          >
+            <span class="qa-quest-import__submit-content qa-inline-loading">
+              @if (isPreviewSubmitting()) {
+                <mat-progress-spinner
+                  diameter="18"
+                  mode="indeterminate"
+                ></mat-progress-spinner>
+                <span>Проверяем…</span>
+              } @else {
+                <mat-icon>rule</mat-icon>
+                <span>Предпросмотр</span>
+              }
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="quest-import-submit-button"
+            mat-flat-button
+            [disabled]="!canImport()"
+            (click)="importQuests()"
+          >
+            <span class="qa-quest-import__submit-content qa-inline-loading">
+              @if (isImportSubmitting()) {
+                <mat-progress-spinner
+                  diameter="18"
+                  mode="indeterminate"
+                ></mat-progress-spinner>
+                <span>Импортируем…</span>
+              } @else {
+                <mat-icon>upload</mat-icon>
+                <span>Импортировать</span>
+              }
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </qa-card>
+
+  @if (preview(); as previewResult) {
+    <qa-card
+      class="qa-quest-import__preview-card"
+      data-testid="quest-import-preview-result"
+    >
+      <div class="qa-quest-import__preview-layout">
+        <div class="qa-quest-import__intro">
+          <h2 class="qa-quest-import__section-title">Предпросмотр</h2>
+          <p class="qa-quest-import__section-text">
+            Проверьте сводку и замечания перед импортом.
+          </p>
+        </div>
+
+        <div class="qa-quest-import__summary-badges">
+          <span class="qa-quest-import__badge">
+            Квестов: {{ previewResult.questsCount }}
+          </span>
+          <span class="qa-quest-import__badge">
+            Вопросов: {{ previewResult.questionsCount }}
+          </span>
+          <span class="qa-quest-import__badge">
+            Ответов: {{ previewResult.answersCount }}
+          </span>
+        </div>
+
+        <section
+          class="qa-quest-import__status"
+          [class.qa-quest-import__status_success]="
+            getPreviewStatusTone(previewResult) === 'success'
+          "
+          [class.qa-quest-import__status_warning]="
+            getPreviewStatusTone(previewResult) === 'warning'
+          "
+          [class.qa-quest-import__status_error]="
+            getPreviewStatusTone(previewResult) === 'error'
+          "
+        >
+          <div class="qa-quest-import__status-header">
+            <mat-icon>{{ getPreviewStatusIcon(previewResult) }}</mat-icon>
+
+            <div class="qa-quest-import__status-copy">
+              <h3
+                class="qa-quest-import__status-title"
+                data-testid="quest-import-preview-status-title"
+              >
+                {{ getPreviewStatusTitle(previewResult) }}
+              </h3>
+
+              <p class="qa-quest-import__status-text">
+                {{ getPreviewStatusText(previewResult) }}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        @if (previewErrors().length > 0) {
+          <section class="qa-quest-import__issues qa-quest-import__issues_error">
+            <div class="qa-quest-import__issues-header">
+              <h3 class="qa-quest-import__issues-title">Ошибки</h3>
+              <span class="qa-quest-import__badge">
+                {{ previewErrors().length }}
+              </span>
+            </div>
+
+            <ul class="qa-quest-import__issues-list">
+              @for (issue of previewErrors(); track trackIssue($index, issue)) {
+                <li class="qa-quest-import__issues-item">
+                  <p class="qa-quest-import__issues-message">
+                    {{ formatIssueMessage(issue) }}
+                  </p>
+                  <p class="qa-quest-import__issues-path">
+                    {{ formatIssuePath(issue.path) }}
+                  </p>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (previewWarnings().length > 0) {
+          <section class="qa-quest-import__issues qa-quest-import__issues_warning">
+            <div class="qa-quest-import__issues-header">
+              <h3 class="qa-quest-import__issues-title">Предупреждения</h3>
+              <span class="qa-quest-import__badge">
+                {{ previewWarnings().length }}
+              </span>
+            </div>
+
+            <ul class="qa-quest-import__issues-list">
+              @for (issue of previewWarnings(); track trackIssue($index, issue)) {
+                <li class="qa-quest-import__issues-item">
+                  <p class="qa-quest-import__issues-message">
+                    {{ formatIssueMessage(issue) }}
+                  </p>
+                  <p class="qa-quest-import__issues-path">
+                    {{ formatIssuePath(issue.path) }}
+                  </p>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (previewQuests().length > 0) {
+          <section class="qa-quest-import__preview-list">
+            <div class="qa-quest-import__issues-header">
+              <h3 class="qa-quest-import__issues-title">Сводка по квестам</h3>
+              <span class="qa-quest-import__badge">
+                {{ previewQuests().length }}
+              </span>
+            </div>
+
+            <div class="qa-quest-import__quest-list">
+              @for (quest of previewQuests(); track trackQuestPreview($index, quest)) {
+                <article class="qa-quest-import__quest-item">
+                  <div class="qa-quest-import__quest-header">
+                    <div class="qa-quest-import__quest-copy">
+                      <h4 class="qa-quest-import__quest-title">{{ quest.title }}</h4>
+                      <p class="qa-quest-import__quest-description">
+                        {{ quest.description || 'Описание не указано.' }}
+                      </p>
+                    </div>
+
+                    <div class="qa-quest-import__summary-badges qa-quest-import__summary-badges_compact">
+                      <span class="qa-quest-import__badge">
+                        Вопросов: {{ quest.questionsCount }}
+                      </span>
+                      <span class="qa-quest-import__badge">
+                        Ответов: {{ quest.answersCount }}
+                      </span>
+                      <span class="qa-quest-import__badge">
+                        Правильных: {{ quest.correctAnswersCount }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <ol class="qa-quest-import__question-list">
+                    @for (question of quest.questions; track trackQuestionPreview($index, question)) {
+                      <li class="qa-quest-import__question-item">
+                        <div class="qa-quest-import__question-copy">
+                          <p class="qa-quest-import__question-text">{{ question.text }}</p>
+                          <p class="qa-quest-import__question-meta">
+                            Ответов: {{ question.answersCount }} · Правильных: {{ question.correctAnswersCount }}
+                          </p>
+                        </div>
+                      </li>
+                    }
+                  </ol>
+                </article>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    </qa-card>
+  }
+</div>

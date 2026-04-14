@@ -1,0 +1,370 @@
+<div class="qa-quest-play space-y-6">
+  <qa-page-header
+    [title]="store.quest()?.title ?? 'Прохождение квеста'"
+    subtitle="Ответьте на вопросы, подтвердите выбор и получите результат."
+  />
+
+  @if (store.isLoading()) {
+    <qa-loading-block label="Подготавливаем квест к прохождению…" />
+  } @else if (store.isNotFound()) {
+    <qa-not-found-block
+      title="Квест не найден"
+      message="Проверьте ссылку или выберите другой квест."
+      homeLink="/quests"
+      actionLabel="К списку квестов"
+    />
+  } @else if (store.isAlreadyCompleted()) {
+    <qa-card class="qa-quest-play__state-card space-y-5">
+      <div class="space-y-2">
+        <h2 class="qa-quest-play__headline">Квест уже пройден</h2>
+        <p class="qa-quest-play__body qa-quest-play__body_muted">
+          Этот квест уже завершён. Откройте профиль, чтобы посмотреть сохранённый результат.
+        </p>
+      </div>
+
+      @if (store.existingResultId(); as existingResultId) {
+        <div class="space-y-1">
+          <p class="qa-quest-play__meta-label">Код результата</p>
+          <code class="qa-quest-play__code">{{ existingResultId }}</code>
+        </div>
+      }
+
+      <div class="flex flex-wrap gap-3">
+        <a
+          mat-flat-button
+          [routerLink]="['/profile']"
+        >
+          Перейти в профиль
+        </a>
+
+        <a
+          mat-stroked-button
+          [routerLink]="['/quests', store.questId()]"
+        >
+          К странице квеста
+        </a>
+
+        <a
+          mat-stroked-button
+          [routerLink]="['/quests']"
+        >
+          К списку квестов
+        </a>
+      </div>
+    </qa-card>
+  } @else if (store.hasError()) {
+    <qa-error-block
+      title="Не удалось загрузить данные для прохождения"
+      [message]="store.errorMessage()"
+      (retry)="reload()"
+    />
+  } @else if (store.quest(); as quest) {
+    <div class="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_320px]">
+      <qa-card class="space-y-5">
+        <div class="space-y-2">
+          <h2 class="qa-quest-play__headline qa-quest-play__headline_section">{{ quest.title }}</h2>
+          <p class="qa-quest-play__body qa-quest-play__body_muted qa-quest-play__preline">
+            {{ quest.description || 'Описание пока не добавлено.' }}
+          </p>
+        </div>
+
+        @if (store.hasSubmissionResult()) {
+          <div class="qa-quest-play__callout qa-quest-play__callout_success">
+            Ответы отправлены. Ниже сохранён ваш итог по этому прохождению.
+          </div>
+        } @else if (store.isReviewStep()) {
+          <div class="qa-quest-play__callout qa-quest-play__callout_info">
+            Все вопросы подтверждены. Проверьте краткое резюме ниже и отправьте
+            результат.
+          </div>
+        } @else {
+          <div class="qa-quest-play__callout qa-quest-play__callout_neutral">
+            После подтверждения вопрос блокируется и к нему нельзя вернуться.
+          </div>
+        }
+
+        <div class="space-y-3">
+          <h3 class="qa-quest-play__section-title">Вопросы</h3>
+
+          <ol class="space-y-4">
+            @for (question of store.visibleQuestions(); track question.id) {
+              <li
+                class="qa-quest-play__question"
+                [class.qa-quest-play__question_confirmed]="store.isQuestionConfirmed(question.id)"
+                [class.qa-quest-play__question_active]="store.isQuestionActive(question.id)"
+              >
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div class="space-y-1">
+                    <p class="qa-quest-play__question-title">
+                      {{ question.order }}. {{ question.text }}
+                    </p>
+                    <p class="qa-quest-play__question-meta">
+                      Вариантов ответа: {{ question.answers.length }}
+                    </p>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="qa-quest-play__badge qa-quest-play__badge_neutral">
+                      {{ question.multiCorrect ? 'Несколько ответов' : 'Один ответ' }}
+                    </span>
+
+                    @if (store.isQuestionConfirmed(question.id)) {
+                      <span class="qa-quest-play__badge qa-quest-play__badge_confirmed">
+                        Подтверждён
+                      </span>
+                    } @else if (store.isQuestionActive(question.id)) {
+                      <span class="qa-quest-play__badge qa-quest-play__badge_active">
+                        Текущий вопрос
+                      </span>
+                    }
+                  </div>
+                </div>
+
+                @if (store.isQuestionConfirmed(question.id)) {
+                  <div class="qa-quest-play__confirmed-block">
+                    <p class="qa-quest-play__confirmed-title">Подтверждённые ответы</p>
+
+                    <ul class="space-y-2">
+                      @for (
+                        answerText of store.getSelectedAnswerTexts(question.id);
+                        track $index
+                      ) {
+                        <li class="qa-quest-play__confirmed-answer">
+                          {{ answerText }}
+                        </li>
+                      }
+                    </ul>
+
+                    <p class="qa-quest-play__caption">
+                      Ответ уже зафиксирован. Вернуться к этому вопросу нельзя.
+                    </p>
+                  </div>
+                } @else {
+                  <div class="qa-quest-play__answer-hint">
+                    {{
+                      question.multiCorrect
+                        ? 'Выберите один или несколько вариантов ответа, затем подтвердите вопрос.'
+                        : 'Выберите один вариант ответа, затем подтвердите вопрос.'
+                    }}
+                  </div>
+
+                  @if (question.multiCorrect) {
+                    <div class="flex flex-col gap-3">
+                      @for (answer of store.getQuestionAnswers(question.id); track answer.id) {
+                        <mat-checkbox
+                          class="qa-quest-play__option"
+                          [checked]="store.isAnswerSelected(question.id, answer.id)"
+                          [disabled]="store.isSubmitting() || store.hasSubmissionResult()"
+                          (change)="toggleMultiAnswer(question.id, answer.id)"
+                        >
+                          {{ answer.text }}
+                        </mat-checkbox>
+                      }
+                    </div>
+                  } @else {
+                    <mat-radio-group
+                      class="flex flex-col gap-3"
+                      [value]="getSelectedSingleAnswerId(question.id)"
+                      [disabled]="store.isSubmitting() || store.hasSubmissionResult()"
+                      (change)="selectSingleAnswer(question.id, $event.value)"
+                    >
+                      @for (answer of store.getQuestionAnswers(question.id); track answer.id) {
+                        <mat-radio-button
+                          class="qa-quest-play__option"
+                          [value]="answer.id"
+                        >
+                          {{ answer.text }}
+                        </mat-radio-button>
+                      }
+                    </mat-radio-group>
+                  }
+
+                  <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <p class="qa-quest-play__caption">
+                      @if (getSelectedAnswersCount(question.id) > 0) {
+                        Выбрано вариантов: {{ getSelectedAnswersCount(question.id) }}.
+                      } @else {
+                        Ответ пока не выбран.
+                      }
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                      @if (getSelectedAnswersCount(question.id) > 0) {
+                        <button
+                          type="button"
+                          mat-stroked-button
+                          [disabled]="store.isSubmitting() || store.hasSubmissionResult()"
+                          (click)="clearQuestionAnswers(question.id)"
+                        >
+                          Сбросить выбор
+                        </button>
+                      }
+
+                      <button
+                        type="button"
+                        mat-flat-button
+                        [disabled]="!store.canConfirmCurrentQuestion()"
+                        (click)="confirmCurrentQuestion()"
+                      >
+                        Подтвердить вопрос
+                      </button>
+                    </div>
+                  </div>
+                }
+              </li>
+            }
+          </ol>
+        </div>
+      </qa-card>
+
+      <qa-card class="space-y-5">
+        <div class="space-y-3">
+          <h3 class="qa-quest-play__section-title">Ваш прогресс</h3>
+
+          <dl class="space-y-3 text-sm">
+            <div class="space-y-1">
+              <dt class="qa-quest-play__meta-label qa-quest-play__meta-label_case-normal">Вопросов</dt>
+              <dd class="qa-quest-play__meta-value">{{ store.totalQuestions() }}</dd>
+            </div>
+
+            <div class="space-y-1">
+              <dt class="qa-quest-play__meta-label qa-quest-play__meta-label_case-normal">Готово</dt>
+              <dd class="qa-quest-play__meta-value">
+                {{ store.confirmedQuestionsCount() }} / {{ store.totalQuestions() }}
+              </dd>
+            </div>
+
+            <div class="space-y-1">
+              <dt class="qa-quest-play__meta-label qa-quest-play__meta-label_case-normal">Сейчас</dt>
+              <dd class="qa-quest-play__meta-value">
+                @if (store.currentQuestionNumber(); as currentQuestionNumber) {
+                  {{ currentQuestionNumber }}
+                } @else {
+                  Все ответы подтверждены
+                }
+              </dd>
+            </div>
+
+            <div class="space-y-1">
+              <dt class="qa-quest-play__meta-label qa-quest-play__meta-label_case-normal">Можно завершить</dt>
+              <dd class="qa-quest-play__meta-value">
+                {{ store.isComplete() ? 'Да' : 'Пока нет' }}
+              </dd>
+            </div>
+
+            <div class="space-y-1">
+              <dt class="qa-quest-play__meta-label qa-quest-play__meta-label_case-normal">Код квеста</dt>
+              <dd>
+                <code class="qa-quest-play__code">{{ quest.id }}</code>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        @if (store.result(); as result) {
+          <div class="qa-quest-play__result-card qa-quest-play__result-card_success">
+            <div class="space-y-1">
+              <p class="qa-quest-play__meta-label">Итог</p>
+              <p class="qa-quest-play__result-score">
+                {{ result.score }} / {{ result.total }}
+              </p>
+            </div>
+
+            <p class="qa-quest-play__body qa-quest-play__body_muted">
+              @if (result.persisted) {
+                Результат сохранён. Его можно посмотреть в профиле вместе с другими
+                прохождениями.
+              } @else {
+                Результат не сохранён, потому что вы проходили черновик.
+              }
+            </p>
+
+            @if (result.persisted && result.questResultId) {
+              <div class="space-y-1">
+                <p class="qa-quest-play__meta-label">Код результата</p>
+                <code class="qa-quest-play__code">{{ result.questResultId }}</code>
+              </div>
+            }
+          </div>
+        } @else if (store.isReviewStep()) {
+          <div class="space-y-3">
+            <p class="qa-quest-play__body qa-quest-play__body_muted">
+              Все вопросы подтверждены. Теперь можно отправить ответы и получить
+              итоговый результат.
+            </p>
+            <p class="qa-quest-play__body qa-quest-play__body_muted">
+              После отправки появится итоговый результат и ссылка на профиль.
+            </p>
+          </div>
+        } @else {
+          <div class="space-y-3">
+            <p class="qa-quest-play__body qa-quest-play__body_muted">
+              Отвечайте на вопросы по одному, подтверждая каждый вопрос.
+            </p>
+            <p class="qa-quest-play__body qa-quest-play__body_muted">
+              После подтверждения ответ сохраняется, и вернуться к вопросу уже нельзя.
+            </p>
+          </div>
+        }
+
+        @if (store.isDraftAdminPreview() && !store.result()) {
+          <div class="qa-quest-play__callout qa-quest-play__callout_warning">
+            Это предпросмотр черновика. Результат будет показан на экране, но не сохранится.
+          </div>
+        }
+
+        @if (store.hasSubmitError()) {
+          <div class="qa-quest-play__callout qa-quest-play__callout_error">
+            {{ store.submitErrorMessage() }}
+          </div>
+        }
+
+        <div class="flex flex-col gap-3 pt-1">
+          <button
+            type="button"
+            mat-flat-button
+            [disabled]="!store.canSubmit()"
+            (click)="submitAnswers()"
+          >
+            @if (store.isSubmitting()) {
+              Отправляем ответы…
+            } @else if (store.hasSubmissionResult()) {
+              Ответы отправлены
+            } @else {
+              Завершить и узнать результат
+            }
+          </button>
+
+          @if (!store.isComplete() && !store.hasSubmissionResult()) {
+            <p class="qa-quest-play__caption qa-quest-play__caption_compact">
+              Сначала подтвердите ответы на все вопросы, а затем завершите квест.
+            </p>
+          }
+
+          @if (store.result()?.persisted) {
+            <a
+              mat-stroked-button
+              [routerLink]="['/profile']"
+            >
+              Перейти в профиль
+            </a>
+          }
+
+          <a
+            mat-stroked-button
+            [routerLink]="['/quests', quest.id]"
+          >
+            К странице квеста
+          </a>
+
+          <a
+            mat-stroked-button
+            [routerLink]="['/quests']"
+          >
+            Вернуться к списку
+          </a>
+        </div>
+      </qa-card>
+    </div>
+  }
+</div>

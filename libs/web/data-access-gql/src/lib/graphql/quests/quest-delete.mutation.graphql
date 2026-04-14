@@ -1,0 +1,5 @@
+mutation QuestDelete($id: ID!) {
+  questDelete(id: $id) {
+    id
+  }
+}

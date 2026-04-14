@@ -1,0 +1,50 @@
+<h2 mat-dialog-title>Удалить ответ?</h2>
+
+<div
+  mat-dialog-content
+  class="qa-answer-delete-dialog"
+>
+  <div class="qa-answer-delete-dialog__intro">
+    <p class="qa-answer-delete-dialog__message">
+      Ответ из вопроса <strong>№{{ data.questionOrder }}</strong> будет удалён.
+    </p>
+
+    <p class="qa-answer-delete-dialog__text">{{ data.text }}</p>
+  </div>
+
+  <div class="qa-answer-delete-dialog__meta">
+    <span class="qa-answer-delete-dialog__badge">
+      {{ data.isCorrect ? 'Правильный ответ' : 'Обычный ответ' }}
+    </span>
+    <span class="qa-answer-delete-dialog__badge">
+      Вопрос: {{ data.questionText }}
+    </span>
+  </div>
+
+  <p class="qa-answer-delete-dialog__hint">
+    Сам вопрос останется. Восстановить ответ не получится.
+  </p>
+</div>
+
+<div
+  mat-dialog-actions
+  align="end"
+  class="qa-answer-delete-dialog__actions"
+>
+  <button
+    mat-button
+    type="button"
+    (click)="close()"
+  >
+    Отмена
+  </button>
+
+  <button
+    mat-flat-button
+    type="button"
+    class="qa-answer-delete-dialog__confirm"
+    (click)="confirm()"
+  >
+    Удалить ответ
+  </button>
+</div>

@@ -1,0 +1,188 @@
+@use '@angular/material' as mat;
+
+:host {
+  --app-shell-divider-color: var(--mat-sys-outline-variant);
+
+  @include mat.list-overrides(
+    (
+      active-indicator-color: var(--mat-sys-secondary-container),
+      active-indicator-shape: 8px,
+      list-item-one-line-container-height: 40px
+    )
+  );
+
+  @include mat.sidenav-overrides(
+    (
+      container-width: 12rem,
+      container-shape: 0,
+      container-divider-color: transparent
+    )
+  );
+
+  @include mat.toolbar-overrides(
+    (
+      standard-height: 64px,
+      mobile-height: 56px
+    )
+  );
+}
+
+.app-sidenav {
+  border-right: 0;
+  box-shadow: none;
+}
+
+.app-sidenav-body {
+  border-right: 1px solid var(--app-shell-divider-color);
+}
+
+.app-shell {
+  position: relative;
+}
+
+.app-shell::after {
+  content: '';
+  position: absolute;
+  top: var(--mat-toolbar-standard-height);
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--app-shell-divider-color);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.app-shell-toolbar {
+  height: var(--mat-toolbar-standard-height);
+  min-height: var(--mat-toolbar-standard-height);
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}
+
+.app-shell-content {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+
+.app-shell-brand {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.app-shell-brand__logo {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.app-shell-brand__title {
+  line-height: 1;
+}
+
+.app-shell-brand--nav .app-shell-brand__logo {
+  width: 2.125rem;
+  height: 2.125rem;
+}
+
+.app-shell-brand--mobile {
+  overflow: hidden;
+}
+
+.app-shell-brand--mobile .app-shell-brand__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell-main {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.app-shell-page {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 80rem;
+  padding: 1rem;
+}
+
+.app-shell-footer {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--app-shell-divider-color);
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.app-shell-footer__inner {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 80rem;
+  padding: 0 1rem;
+  font-size: 0.875rem;
+}
+
+.app-shell-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.app-shell-footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 599.98px) {
+  :host {
+    @include mat.list-overrides(
+      (
+        active-indicator-shape: 12px
+      )
+    );
+
+    @include mat.sidenav-overrides(
+      (
+        container-shape: 12px
+      )
+    );
+  }
+
+  .app-sidenav-body {
+    border-right: 0;
+  }
+
+  .app-shell::after {
+    top: var(--mat-toolbar-mobile-height);
+  }
+
+  .app-shell-toolbar {
+    height: var(--mat-toolbar-mobile-height);
+    min-height: var(--mat-toolbar-mobile-height);
+  }
+
+  .app-shell-brand {
+    gap: 0.625rem;
+  }
+
+  .app-shell-brand__logo {
+    width: 1.875rem;
+    height: 1.875rem;
+  }
+
+  .app-shell-footer__inner {
+    min-height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+}

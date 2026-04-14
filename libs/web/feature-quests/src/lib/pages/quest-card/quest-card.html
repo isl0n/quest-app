@@ -1,0 +1,301 @@
+<div class="space-y-6">
+  <qa-page-header
+    [title]="store.quest()?.title ?? 'Квест'"
+    subtitle="Описание, важные сведения и результаты."
+  />
+
+  @if (store.isLoading()) {
+    <qa-loading-block label="Загружаем квест…" />
+  } @else if (store.isNotFound()) {
+    <qa-not-found-block
+      title="Квест не найден"
+      message="Проверьте ссылку или вернитесь к списку квестов."
+      homeLink="/quests"
+      actionLabel="К списку квестов"
+    />
+  } @else if (store.hasError()) {
+    <qa-error-block
+      title="Не удалось загрузить квест"
+      [message]="store.errorMessage()"
+      (retry)="reload()"
+    />
+  } @else if (store.quest(); as quest) {
+    <div class="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_320px]">
+      <qa-card class="space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1">
+            <h2 class="text-xl font-semibold leading-7">{{ quest.title }}</h2>
+            <p class="qa-quest-card__meta text-sm">
+              Создан {{ quest.createdAt | date: 'dd.MM.yyyy, HH:mm' }}
+            </p>
+          </div>
+
+          @if (quest.isDraft) {
+            <span class="qa-quest-card__draft-badge">Черновик</span>
+          }
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="qa-quest-card__section-label text-sm font-semibold uppercase tracking-wide">
+            Описание
+          </h3>
+          <p class="qa-quest-card__body whitespace-pre-line text-sm leading-6">
+            {{ quest.description || 'Описание пока не добавлено.' }}
+          </p>
+        </div>
+      </qa-card>
+
+      <qa-card class="space-y-5">
+        <div class="space-y-3">
+          <h3 class="qa-quest-card__section-label text-sm font-semibold uppercase tracking-wide">
+            Данные квеста
+          </h3>
+
+          <dl class="space-y-3 text-sm">
+            <div class="space-y-1">
+              <dt class="qa-quest-card__meta">Автор</dt>
+              <dd class="font-medium">
+                @if (isAdmin()) {
+                  <a
+                    class="qa-quest-card__author-link"
+                    [routerLink]="['/users', quest.author.id]"
+                    title="Открыть страницу автора"
+                  >
+                    {{ quest.author.userName }}
+                  </a>
+                } @else {
+                  <span class="qa-quest-card__value">
+                    {{ quest.author.userName }}
+                  </span>
+                }
+              </dd>
+              <dd class="qa-quest-card__muted">{{ quest.author.email }}</dd>
+            </div>
+
+            <div class="space-y-1">
+              <dt class="qa-quest-card__meta">Вопросы</dt>
+              <dd class="qa-quest-card__value font-medium">{{ quest._count.questions }}</dd>
+            </div>
+
+            <div class="space-y-1">
+              <dt class="qa-quest-card__meta">Код квеста</dt>
+              <dd>
+                <code class="qa-quest-card__code rounded px-2 py-1 text-xs">
+                  {{ quest.id }}
+                </code>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="pt-1 qa-quest-card__action-buttons">
+          <!-- Прохождение квеста -->
+          @if (store.canStart()) {
+            <a
+              mat-icon-button
+              class="qa-quest-card__action-button"
+              [attr.aria-label]="store.ctaLabel()"
+              [matTooltip]="store.ctaLabel()"
+              [routerLink]="['/quests', quest.id, 'play']"
+            >
+              <mat-icon>play_arrow</mat-icon>
+            </a>
+          } @else {
+            <button
+              mat-icon-button
+              class="qa-quest-card__action-button"
+              type="button"
+              [attr.aria-label]="store.ctaLabel()"
+              [matTooltip]="store.ctaLabel()"
+              disabled
+            >
+              <mat-icon>play_arrow</mat-icon>
+            </button>
+          }
+
+          @if (playLink()) {
+            <button
+              mat-icon-button
+              class="qa-quest-card__action-button"
+              type="button"
+              aria-label="Скопировать ссылку для прохождения"
+              matTooltip="Скопировать ссылку для прохождения в буфер обмена"
+              (click)="copyPlayLink()"
+            >
+              <mat-icon>content_copy</mat-icon>
+            </button>
+          }
+
+          @if (isAdmin()) {
+            <a
+              mat-icon-button
+              class="qa-quest-card__action-button"
+              aria-label="Редактировать квест"
+              matTooltip="Редактировать квест"
+              [routerLink]="['/quests', quest.id, 'edit']"
+            >
+              <mat-icon>edit</mat-icon>
+            </a>
+
+            <button
+              mat-icon-button
+              type="button"
+              class="qa-quest-card__action-button qa-quest-card__action-button_warn"
+              [disabled]="store.isDeleting()"
+              aria-label="Удалить квест"
+              matTooltip="Удалить квест"
+              (click)="confirmDeleteQuest()"
+            >
+              <mat-icon>
+                {{ store.isDeleting() ? 'hourglass_top' : 'delete' }}
+              </mat-icon>
+            </button>
+          }
+        
+          @if (store.hasPassStatusError()) {
+            <button
+              mat-icon-button
+              type="button"
+              class="qa-quest-card__action-button"
+              aria-label="Обновить статус квеста"
+              matTooltip="Обновить статус квеста"
+              (click)="reload()"
+            >
+              <mat-icon>refresh</mat-icon>
+            </button>
+          }
+
+          <a
+            mat-icon-button
+            class="qa-quest-card__action-button"
+            aria-label="Вернуться к списку квестов"
+            matTooltip="Вернуться к списку квестов"
+            [routerLink]="['/quests']"
+          >
+            <mat-icon>format_list_bulleted</mat-icon>
+          </a>
+        </div>
+
+        <p class="qa-quest-card__body text-sm leading-6">
+          {{ store.ctaHint() }}
+        </p>
+      </qa-card>
+    </div>
+
+    <section class="space-y-4">
+      <div class="space-y-1">
+        <h2 class="text-xl font-semibold">Результаты выполнения</h2>
+        <p class="qa-quest-card__muted text-sm">
+          @if (isAdmin()) {
+            Завершённые прохождения по этому квесту.
+          } @else {
+            Ваш последний результат по этому квесту.
+          }
+        </p>
+      </div>
+
+      @if (resultsStore.isLoading() && resultsStore.items().length === 0) {
+        <qa-loading-block label="Загружаем результаты…" />
+      } @else if (resultsStore.hasError()) {
+        <qa-error-block
+          title="Не удалось загрузить результаты"
+          [message]="resultsStore.errorMessage()"
+          (retry)="reloadResults()"
+        />
+      } @else if (resultsStore.isEmpty()) {
+        <qa-card>
+          <p class="qa-quest-card__body text-sm leading-6">
+            @if (isAdmin()) {
+              По этому квесту пока нет завершённых прохождений.
+            } @else {
+              Вы ещё не проходили этот квест.
+            }
+          </p>
+        </qa-card>
+      } @else if (isAdmin()) {
+        <qa-list-controls-panel
+          title="Фильтры и сортировка"
+          [description]="'Выберите нужный порядок и нажмите «Применить». Панель можно свернуть в любой момент.'"
+          [expanded]="controlsExpanded()"
+          [applyDisabled]="!resultsStore.isDirty() || resultsStore.isLoading()"
+          [refreshDisabled]="resultsStore.isLoading()"
+          [resetDisabled]="resultsStore.isLoading()"
+          [toggleDisabled]="resultsStore.isLoading()"
+          [highlightActiveControls]="hasCustomAppliedControls()"
+    [highlightActiveControlsLabel]="highlightActiveControlsLabel()"
+          (applyClicked)="applyView()"
+          (refreshClicked)="reloadResults()"
+          (resetClicked)="resetView()"
+          (expandedChange)="onControlsExpandedChange($event)"
+        >
+          <div
+            qaListControlsSummary
+            class="qa-quest-card__summary"
+          >
+            @for (item of summaryItems(); track item.key) {
+              <span class="qa-quest-card__badge qa-quest-card__summary-badge">
+                <span class="qa-quest-card__summary-label">{{ item.label }}:</span>
+                <span class="qa-quest-card__summary-value">{{ item.value }}</span>
+              </span>
+            }
+          </div>
+
+          <div qaListControlsBody>
+            <div class="grid gap-3 md:max-w-md">
+              <label class="qa-quest-card__field">
+                <span class="qa-quest-card__label">Сортировка</span>
+                <select
+                  class="qa-quest-card__control"
+                  [value]="resultSortingValue()"
+                  (change)="onResultSortingChange($event)"
+                >
+                  <option value="completedAt:desc">По дате выполнения: сначала новые</option>
+                  <option value="completedAt:asc">По дате выполнения: сначала старые</option>
+                  <option value="score:desc">Баллы: больше → меньше</option>
+                  <option value="score:asc">Баллы: меньше → больше</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </qa-list-controls-panel>
+
+        <div class="grid gap-2.5">
+          @for (result of resultsStore.items(); track result.id) {
+            <qa-result-card
+              [title]="result.user.userName"
+              [subtitle]="result.user.email"
+              [completedAt]="result.completedAt"
+              [score]="result.score"
+              [link]="['/users', result.user.id]"
+              [archiveVisible]="true"
+              [archiveDisabled]="isArchivePending()"
+              archiveAriaLabel="Архивировать результат"
+              archiveTitle="Архивировать результат"
+              linkAriaLabel="Перейти к пользователю"
+              linkTitle="Перейти к пользователю"
+              (archiveRequested)="archiveResult(result)"
+            />
+          }
+        </div>
+
+        <mat-paginator
+          class="qa-quest-card__paginator qa-mat-paginator-compact"
+          [length]="resultsStore.totalCount()"
+          [pageIndex]="resultsStore.effectiveAppliedView().pageIndex"
+          [pageSize]="resultsStore.effectiveAppliedView().pageSize"
+          [pageSizeOptions]="pageSizeOptions"
+          [showFirstLastButtons]="true"
+          [disabled]="resultsStore.isLoading()"
+          aria-label="Пагинация результатов квеста"
+          (page)="onPageChange($event)"
+        />
+      } @else if (resultsStore.latestResult(); as result) {
+        <qa-result-card
+          title="Ваш последний результат"
+          [completedAt]="result.completedAt"
+          [score]="result.score"
+        />
+      }
+    </section>
+  }
+</div>

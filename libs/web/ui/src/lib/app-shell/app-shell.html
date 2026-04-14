@@ -1,0 +1,138 @@
+<mat-sidenav-container class="app-shell min-h-dvh">
+  <mat-sidenav
+    #drawer
+    class="app-sidenav"
+    [mode]="sidenavMode()"
+    [opened]="sidenavOpened()"
+    [autoFocus]="false"
+  >
+    <div class="flex h-full flex-col">
+      <mat-toolbar class="app-shell-toolbar">
+        <a
+          class="app-shell-brand app-shell-brand--nav font-semibold"
+          [routerLink]="['/profile']"
+        >
+          <img
+            class="app-shell-brand__logo"
+            src="/app-logo.png"
+            alt="Логотип приложения Квесты"
+          />
+          <span class="app-shell-brand__title">{{ appTitle }}</span>
+        </a>
+      </mat-toolbar>
+
+      <div class="app-sidenav-body flex flex-1 flex-col">
+        <mat-nav-list>
+          <a
+            mat-list-item
+            [routerLink]="['/profile']"
+            routerLinkActive
+            #profileRla="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: true }"
+            [activated]="profileRla.isActive"
+            (click)="closeOnMobile(drawer)"
+            >Профиль</a
+          >
+
+          <a
+            mat-list-item
+            [routerLink]="['/quests']"
+            routerLinkActive
+            #questsRla="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: false }"
+            [activated]="questsRla.isActive"
+            (click)="closeOnMobile(drawer)"
+            >Квесты</a
+          >
+
+          @if (authSession.isAdmin()) {
+            <a
+              mat-list-item
+              [routerLink]="['/users']"
+              routerLinkActive
+              #usersRla="routerLinkActive"
+              [routerLinkActiveOptions]="{ exact: false }"
+              [activated]="usersRla.isActive"
+              (click)="closeOnMobile(drawer)"
+              >Пользователи</a
+            >
+
+            <a
+              mat-list-item
+              [routerLink]="['/archive']"
+              routerLinkActive
+              #archiveRla="routerLinkActive"
+              [routerLinkActiveOptions]="{ exact: false }"
+              [activated]="archiveRla.isActive"
+              (click)="closeOnMobile(drawer)"
+              >Архив</a
+            >
+          }
+        </mat-nav-list>
+      </div>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="app-shell-content">
+    <mat-toolbar class="app-shell-toolbar">
+      @if (isHandset()) {
+        <button
+          type="button"
+          mat-icon-button
+          aria-label="Открыть меню"
+          (click)="drawer.toggle()"
+        >
+          <mat-icon>menu</mat-icon>
+        </button>
+
+        <a
+          class="app-shell-brand app-shell-brand--mobile font-semibold"
+          [routerLink]="['/profile']"
+        >
+          <img
+            class="app-shell-brand__logo"
+            src="/app-logo.png"
+            alt="Логотип приложения Квесты"
+          />
+          <span class="app-shell-brand__title">{{ appTitle }}</span>
+        </a>
+      }
+
+      <span class="flex-1"></span>
+
+      <button
+        type="button"
+        mat-icon-button
+        [attr.aria-label]="themeToggleLabel()"
+        [matTooltip]="themeToggleLabel()"
+        (click)="toggleTheme()"
+      >
+        <mat-icon>{{ themeToggleIcon() }}</mat-icon>
+      </button>
+
+      <button
+        type="button"
+        mat-icon-button
+        aria-label="Выйти"
+        matTooltip="Выйти"
+        (click)="logout()"
+      >
+        <mat-icon>logout</mat-icon>
+      </button>
+    </mat-toolbar>
+
+    <main class="app-shell-main">
+      <div class="app-shell-page">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+
+    <footer class="app-shell-footer">
+      <div class="app-shell-footer__inner">
+        <span>© {{ currentYear }} Квесты</span>
+
+        <a [href]="supportMailto">{{ supportEmail }}</a>
+      </div>
+    </footer>
+  </mat-sidenav-content>
+</mat-sidenav-container>

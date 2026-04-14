@@ -1,0 +1,165 @@
+<div class="space-y-6">
+  <qa-page-header
+    title="Профиль"
+    subtitle="Ваши данные и результаты прохождений."
+  />
+
+  @if (me(); as me) {
+    <qa-card>
+      <div class="space-y-4">
+        <div class="grid gap-4 md:grid-cols-3">
+          <div class="qa-profile__field">
+            <div class="qa-profile__label">Имя пользователя</div>
+            <div class="qa-profile__value">{{ me.userName }}</div>
+          </div>
+
+          <div class="qa-profile__field">
+            <div class="qa-profile__label">Email</div>
+            <div class="qa-profile__value break-all">{{ me.email }}</div>
+          </div>
+
+          <div class="qa-profile__field">
+            <div class="qa-profile__label">Роль</div>
+            <div class="qa-profile__value">{{ roleLabel() }}</div>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <a
+            mat-stroked-button
+            [routerLink]="['/profile/password']"
+          >
+            Сменить пароль
+          </a>
+        </div>
+      </div>
+    </qa-card>
+  } @else {
+    <qa-loading-block label="Загружаем данные профиля…" />
+  }
+
+  <section class="space-y-4">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div class="space-y-1">
+        <h2 class="text-xl font-semibold">Мои результаты</h2>
+      </div>
+
+      @if (profileResultsStore.isReady()) {
+        <span class="qa-profile__badge">
+          Показано: {{ profileResultsStore.sortedItems().length }}
+        </span>
+      }
+    </div>
+
+    <qa-list-controls-panel
+      title="Фильтры и сортировка"
+      [description]="'Выберите квест, настройте порядок и нажмите «Применить». Панель можно свернуть в любой момент.'"
+      [expanded]="controlsExpanded()"
+      [applyDisabled]="!profileResultsStore.isDirty() || profileResultsStore.isLoading()"
+      [refreshDisabled]="profileResultsStore.isLoading()"
+      [resetDisabled]="profileResultsStore.isLoading()"
+      [toggleDisabled]="profileResultsStore.isLoading()"
+      [highlightActiveControls]="hasCustomAppliedControls()"
+    [highlightActiveControlsLabel]="highlightActiveControlsLabel()"
+      (applyClicked)="applyView()"
+      (refreshClicked)="refresh()"
+      (resetClicked)="resetView()"
+      (expandedChange)="onControlsExpandedChange($event)"
+    >
+      <div
+        qaListControlsSummary
+        class="qa-profile__summary"
+      >
+        @for (item of summaryItems(); track item.key) {
+          <span class="qa-profile__badge qa-profile__summary-badge">
+            <span class="qa-profile__summary-label">{{ item.label }}:</span>
+            <span class="qa-profile__summary-value">{{ item.value }}</span>
+          </span>
+        }
+      </div>
+
+      <div qaListControlsBody>
+        <div class="grid gap-3 md:max-w-3xl md:grid-cols-2">
+          <label class="qa-profile__field qa-profile__filter-field">
+            <span class="qa-profile__label">Квест</span>
+            <select
+              class="qa-profile__control"
+              [value]="profileResultsStore.selectedQuestId() ?? ''"
+              (change)="onQuestFilterChange($event)"
+            >
+              <option value="">Все квесты</option>
+
+              @for (option of questFilterOptions(); track option.id) {
+                <option [value]="option.id">{{ option.title }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="qa-profile__field qa-profile__filter-field">
+            <span class="qa-profile__label">Сортировка</span>
+            <select
+              class="qa-profile__control"
+              [value]="sortingValue()"
+              (change)="onSortingChange($event)"
+            >
+              <option value="completedAt:desc">По дате выполнения: сначала новые</option>
+              <option value="completedAt:asc">По дате выполнения: сначала старые</option>
+              <option value="questTitle:asc">По названию квеста: А → Я</option>
+              <option value="questTitle:desc">По названию квеста: Я → А</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </qa-list-controls-panel>
+
+    @if (profileResultsStore.isLoading() && profileResultsStore.sortedItems().length === 0) {
+      <qa-loading-block label="Загружаем результаты…" />
+    } @else if (profileResultsStore.hasError()) {
+      <qa-error-block
+        title="Не удалось загрузить результаты"
+        [message]="profileResultsStore.errorMessage()"
+        (retry)="refresh()"
+      />
+    } @else if (profileResultsStore.isEmpty()) {
+      <qa-empty-state
+        icon="workspace_premium"
+        title="Результатов пока нет"
+        message="Когда вы завершите первый квест, результат появится здесь."
+      >
+        <a
+          qaEmptyActions
+          mat-flat-button
+          [routerLink]="['/quests']"
+        >
+          Перейти к квестам
+        </a>
+      </qa-empty-state>
+    } @else {
+      <div class="grid gap-2.5">
+        @for (result of profileResultsStore.sortedItems(); track result.id) {
+          <qa-result-card
+            [title]="result.quest.title"
+            [completedAt]="result.completedAt"
+            [score]="result.score"
+            [link]="['/quests', result.questId]"
+            linkAriaLabel="Открыть квест"
+            linkTitle="Открыть квест"
+          />
+        }
+      </div>
+
+      @if (profileResultsStore.canLoadMore() || profileResultsStore.isLoading()) {
+        <div class="flex justify-center pt-1">
+          <button
+            type="button"
+            mat-stroked-button
+            [disabled]="profileResultsStore.isLoading()"
+            (click)="showMore()"
+          >
+            {{ profileResultsStore.isLoading() ? 'Загружаем…' : 'Показать ещё' }}
+          </button>
+        </div>
+      }
+    }
+  </section>
+</div>

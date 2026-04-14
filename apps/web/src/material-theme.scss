@@ -1,0 +1,114 @@
+@use '@angular/material' as mat;
+
+/**
+ * Angular Material v19+ theming (CSS variables).
+ * We keep Tailwind in styles.css (PostCSS), and generate Material theme in SCSS.
+ */
+html {
+  color-scheme: light;
+
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$azure-palette
+    ),
+    typography: Roboto,
+    density: 0
+  ));
+
+  @include mat.system-classes();
+}
+
+.mat-mdc-button-base mat-progress-spinner,
+.mat-mdc-button-base .mat-mdc-progress-spinner {
+  @include mat.progress-spinner-overrides((
+    active-indicator-color: currentColor
+  ));
+}
+
+html.theme-light {
+  color-scheme: light;
+}
+
+html.theme-dark {
+  color-scheme: dark;
+
+  @include mat.theme((
+    color: (
+      theme-type: dark,
+      primary: mat.$azure-palette
+    ),
+    typography: Roboto,
+    density: 0
+  ));
+}
+
+body {
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-quest-delete-dialog-panel {
+  @include mat.dialog-overrides((
+    container-color: color-mix(
+      in srgb,
+      var(--mat-sys-surface-container-high) 88%,
+      var(--mat-sys-surface)
+    ),
+    subhead-color: var(--mat-sys-on-surface),
+    supporting-text-color: var(--mat-sys-on-surface-variant)
+  ));
+}
+
+.qa-quest-delete-dialog-panel .mat-mdc-dialog-surface {
+  border: 1px solid color-mix(in srgb, var(--mat-sys-outline) 40%, transparent);
+  box-shadow:
+    0 24px 64px color-mix(in srgb, var(--mat-sys-shadow) 40%, transparent),
+    0 0 0 1px color-mix(
+      in srgb,
+      var(--mat-sys-surface-bright) 10%,
+      transparent
+    );
+}
+
+.cdk-overlay-backdrop.qa-quest-delete-dialog-backdrop {
+  background: color-mix(in srgb, var(--mat-sys-scrim) 62%, transparent);
+  opacity: 1;
+}
+
+html.theme-light .qa-quest-delete-dialog-panel .mat-mdc-dialog-surface {
+  border-color: color-mix(in srgb, var(--mat-sys-outline) 52%, white 8%);
+  box-shadow:
+    0 28px 72px color-mix(in srgb, var(--mat-sys-shadow) 24%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--mat-sys-outline-variant) 42%, white 12%);
+}
+
+html.theme-light .cdk-overlay-backdrop.qa-quest-delete-dialog-backdrop {
+  background: color-mix(in srgb, var(--mat-sys-scrim) 46%, white 8%);
+  backdrop-filter: blur(2px);
+}
+
+html.theme-dark .qa-quest-delete-dialog-panel .mat-mdc-dialog-surface {
+  border-color: color-mix(in srgb, var(--mat-sys-outline) 58%, transparent);
+  box-shadow:
+    0 32px 96px color-mix(in srgb, var(--mat-sys-shadow) 68%, transparent),
+    0 0 0 1px color-mix(
+      in srgb,
+      var(--mat-sys-surface-bright) 18%,
+      transparent
+    );
+}
+
+html.theme-dark .cdk-overlay-backdrop.qa-quest-delete-dialog-backdrop {
+  background: color-mix(in srgb, var(--mat-sys-scrim) 74%, transparent);
+  backdrop-filter: blur(3px);
+}
+
+
+.qa-mat-paginator-compact {
+  @include mat.paginator-overrides((
+    container-size: 40px,
+    form-field-container-height: 30px,
+    form-field-container-vertical-padding: 3px
+  ));
+}

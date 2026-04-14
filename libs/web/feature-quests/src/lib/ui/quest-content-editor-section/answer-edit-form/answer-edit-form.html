@@ -1,0 +1,68 @@
+<form
+  class="qa-quest-edit__answer-edit-form"
+  [formGroup]="form()"
+  (ngSubmit)="handleSubmit()"
+  novalidate
+>
+  <div class="qa-quest-edit__create-panel-copy">
+    <h4 class="qa-quest-edit__detail-title">Редактирование ответа</h4>
+    <p class="qa-quest-edit__detail-text">
+      Измените текст ответа и при необходимости отметьте его как правильный. Всё сохраняется прямо на этой странице.
+    </p>
+  </div>
+
+  <div class="qa-quest-edit__create-panel-meta">
+    <span class="qa-quest-edit__question-badge"> Код ответа: {{ answerId() }} </span>
+  </div>
+
+  <mat-form-field appearance="outline" class="w-full">
+    <mat-label>Текст ответа</mat-label>
+    <textarea
+      matInput
+      rows="3"
+      [errorStateMatcher]="answerTextErrorStateMatcher"
+      [formControl]="answerTextControl()"
+    ></textarea>
+
+    @if (answerTextErrorMessage(); as errorMessage) {
+      <mat-error>{{ errorMessage }}</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-checkbox [formControl]="isCorrectControl()">
+    Отметить ответ как правильный
+  </mat-checkbox>
+
+  @if (submitErrorMessage(); as errorMessage) {
+    <div role="alert" aria-live="polite" class="qa-quest-edit__error">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <div class="qa-quest-edit__create-actions">
+    <button type="button" mat-button (click)="handleCancel()">Отмена</button>
+
+    <button
+      type="submit"
+      mat-flat-button
+      [disabled]="
+        isAnswerUpdating() ||
+        isQuestionSubmitting() ||
+        isQuestionUpdating() ||
+        isAnswerSubmitting() ||
+        isPageSubmitting() ||
+        hasPendingDelete()
+      "
+    >
+      <span class="qa-quest-edit__submit-content qa-inline-loading">
+        @if (isAnswerUpdating()) {
+          <mat-progress-spinner diameter="18" mode="indeterminate"></mat-progress-spinner>
+          <span>Сохраняем…</span>
+        } @else {
+          <mat-icon>save</mat-icon>
+          <span>Сохранить ответ</span>
+        }
+      </span>
+    </button>
+  </div>
+</form>

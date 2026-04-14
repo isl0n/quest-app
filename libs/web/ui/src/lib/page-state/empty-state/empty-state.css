@@ -1,0 +1,7 @@
+:host {
+  display: block;
+}
+
+.qa-empty-state__message {
+  color: var(--mat-sys-on-surface-variant);
+}

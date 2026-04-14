@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-node-npm
+
+      - name: Run lint baseline
+        run: npm run ci:lint
+
+  unit:
+    name: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://quest_app:quest_app@localhost:5432/quest_app?schema=public
+      JWT_SECRET: ci-quest-app-secret
+      JWT_ISSUER: quest-app.ci
+      JWT_ALGORITHM: HS256
+      JWT_EXPIRESIN: 5D
+      API_PORT: 3000
+      API_PREFIX: api
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-node-npm
+
+      - name: Run unit baseline
+        run: npm run ci:test:unit
+
+  coverage:
+    name: coverage
+    uses: ./.github/workflows/postgres-ci-job.yml
+    if: github.event_name != 'pull_request'
+    needs:
+      - lint
+      - unit
+      - api-e2e
+    with:
+      job-name: coverage
+      run-command: npm run ci:test:coverage
+      timeout-minutes: 30
+      upload-coverage: true
+      coverage-artifact-name: coverage
+
+  api-e2e:
+    name: api-e2e
+    uses: ./.github/workflows/postgres-ci-job.yml
+    with:
+      job-name: api-e2e
+      run-command: npm run ci:test:e2e:api
+      timeout-minutes: 25
+
+  web-e2e:
+    name: web-e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.event_name != 'pull_request'
+    needs:
+      - lint
+      - unit
+      - api-e2e
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-node-npm
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Run browser e2e
+        run: npm run ci:test:e2e:web
+
+      - name: Upload Playwright artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-e2e-artifacts
+          path: |
+            playwright-report
+            test-results
+            dist/.playwright
+          if-no-files-found: ignore

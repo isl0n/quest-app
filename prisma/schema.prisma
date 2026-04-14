@@ -1,0 +1,127 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../libs/api/data-access-prisma/src/generated/prisma"
+}
+
+generator nestgraphql {
+  provider           = "prisma-nestjs-graphql"
+  output             = "../libs/api/data-access-prisma/src/generated/graphql"
+  prismaClientImport = "../../prisma/client"
+  reExport           = All
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id    String @id @default(cuid(2))
+  email String @unique
+  userName String @unique
+  role  Role   @default(USER)
+
+  credentials    UserCredentials?
+  authoredQuests Quest[]          @relation("QuestAuthor")
+
+  results         QuestResult[]
+  resultArchive   QuestResultArchive[] // архив пройденных им
+  archivedResults QuestResultArchive[] @relation("QuestResultArchivedBy") //архив заархивированных им
+
+  @@map("users")
+}
+
+model UserCredentials {
+  userId       String @id
+  passwordHash String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_credentials")
+}
+
+model Quest {
+  id          String @id @default(cuid(2))
+  /// Business invariant: quest titles must stay unique without case sensitivity.
+  /// Current slice intentionally relies on API create/update enforcement; DB-level hardening is tracked separately in docs/development/development-plan.md (5.2.1.1).
+  title       String @unique
+  description String
+  authorId    String
+  createdAt   DateTime @default(now())
+  isDraft     Boolean  @default(true)
+
+  author        User                 @relation("QuestAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  questions     Question[]
+  results       QuestResult[]
+  resultArchive QuestResultArchive[]
+
+  @@map("quests")
+  @@index([isDraft])
+}
+
+model Question {
+  id      String @id @default(cuid(2))
+  text    String
+  questId String
+  order   Int
+
+  quest   Quest    @relation(fields: [questId], references: [id], onDelete: Cascade)
+  answers Answer[]
+
+  @@unique([questId, order])
+  // (опционально) для быстрых выборок
+  @@index([questId, order])
+  @@map("questions")
+}
+
+model Answer {
+  id         String  @id @default(cuid(2))
+  text       String
+  questionId String
+  isCorrect  Boolean @default(false)
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, text])
+  @@map("answers")
+}
+
+model QuestResult {
+  id          String   @id @default(cuid(2))
+  userId      String
+  questId     String
+  score       Int
+  completedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quest Quest @relation(fields: [questId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questId])
+  @@index([userId, completedAt])
+  @@index([questId, completedAt])
+  @@map("quest_results")
+}
+
+model QuestResultArchive {
+  id          String   @id @default(cuid(2))
+  userId      String
+  questId     String
+  score       Int
+  completedAt DateTime
+
+  archivedAt   DateTime @default(now())
+  archivedById String?
+  reason       String?
+
+  user       User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quest      Quest @relation(fields: [questId], references: [id], onDelete: Cascade)
+  archivedBy User? @relation("QuestResultArchivedBy", fields: [archivedById], references: [id], onDelete: SetNull)
+
+  @@index([userId, archivedAt])
+  @@index([questId, archivedAt])
+  @@map("quest_result_archive")
+}

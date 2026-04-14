@@ -1,0 +1,119 @@
+<qa-card class="qa-list-controls-panel">
+  <div class="qa-list-controls-panel__header">
+    <div class="qa-list-controls-panel__header-content">
+      @if (expanded()) {
+        <div class="qa-list-controls-panel__heading">
+          <h2 class="qa-list-controls-panel__title">{{ title() }}</h2>
+
+          @if (description()) {
+            <p class="qa-list-controls-panel__description">{{ description() }}</p>
+          }
+        </div>
+      } @else {
+        <div class="qa-list-controls-panel__summary">
+          <ng-content select="[qaListControlsSummary]" />
+        </div>
+      }
+    </div>
+
+    <div class="qa-list-controls-panel__header-actions">
+      @if (highlightActiveControls()) {
+        <span
+          class="qa-list-controls-panel__state-indicator"
+          [matTooltip]="highlightActiveControlsLabel()"
+          [attr.aria-label]="highlightActiveControlsLabel()"
+          tabindex="0"
+          role="note"
+        >
+          <mat-icon fontSet="material-symbols-outlined">asterisk</mat-icon>
+        </span>
+      }
+
+      @if (!expanded()) {
+        <button
+          type="button"
+          mat-icon-button
+          class="qa-list-controls-panel__icon-button"
+          [disabled]="refreshDisabled()"
+          [matTooltip]="refreshLabel()"
+          [attr.aria-label]="refreshLabel()"
+          (click)="refreshClicked.emit()"
+        >
+          <mat-icon>refresh</mat-icon>
+        </button>
+
+        <button
+          type="button"
+          mat-icon-button
+          class="qa-list-controls-panel__icon-button"
+          [disabled]="resetDisabled()"
+          [matTooltip]="resetLabel()"
+          [attr.aria-label]="resetLabel()"
+          (click)="resetClicked.emit()"
+        >
+          <mat-icon>restart_alt</mat-icon>
+        </button>
+      }
+
+      <button
+        type="button"
+        mat-icon-button
+        class="qa-list-controls-panel__icon-button"
+        [disabled]="toggleDisabled()"
+        [matTooltip]="expanded() ? collapseLabel() : expandLabel()"
+        [attr.aria-label]="expanded() ? collapseLabel() : expandLabel()"
+        (click)="toggleExpanded()"
+      >
+        <mat-icon>{{ expanded() ? 'unfold_less' : 'tune' }}</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  @if (expanded()) {
+    <div class="qa-list-controls-panel__body">
+      <ng-content select="[qaListControlsBody]" />
+    </div>
+
+    <div class="qa-list-controls-panel__actions">
+      <div class="qa-list-controls-panel__primary-actions">
+        <button
+          type="button"
+          mat-flat-button
+          [disabled]="applyDisabled()"
+          (click)="applyClicked.emit()"
+        >
+          {{ applyLabel() }}
+        </button>
+
+        <button
+          type="button"
+          mat-stroked-button
+          [disabled]="refreshDisabled()"
+          (click)="refreshClicked.emit()"
+        >
+          {{ refreshLabel() }}
+        </button>
+
+        <button
+          type="button"
+          mat-stroked-button
+          [disabled]="resetDisabled()"
+          (click)="resetClicked.emit()"
+        >
+          {{ resetLabel() }}
+        </button>
+      </div>
+
+      <button
+        type="button"
+        mat-stroked-button
+        class="qa-list-controls-panel__collapse-button"
+        [disabled]="toggleDisabled()"
+        (click)="toggleExpanded()"
+      >
+        <mat-icon>unfold_less</mat-icon>
+        {{ collapseLabel() }}
+      </button>
+    </div>
+  }
+</qa-card>

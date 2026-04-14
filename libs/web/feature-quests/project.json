@@ -1,0 +1,24 @@
+{
+  "name": "web-feature-quests",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/web/feature-quests/src",
+  "prefix": "qa",
+  "projectType": "library",
+  "tags": [
+    "scope:web",
+    "type:feature"
+  ],
+  "targets": {
+    "test": {
+      "executor": "@nx/angular:unit-test",
+      "options": {
+        "buildTarget": "web:build:development",
+        "runner": "vitest",
+        "tsConfig": "libs/web/feature-quests/tsconfig.spec.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

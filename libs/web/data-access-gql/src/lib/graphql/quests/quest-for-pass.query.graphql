@@ -1,0 +1,19 @@
+query QuestForPass($id: ID!) {
+  questForPass(id: $id) {
+    id
+    title
+    description
+    questions {
+      id
+      questId
+      order
+      text
+      multiCorrect
+      answers {
+        id
+        questionId
+        text
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+mutation QuestionUpdate($id: ID!, $input: QuestionUpdateInput!) {
+  questionUpdate(id: $id, input: $input) {
+    ...QuestionAdminFields
+  }
+}

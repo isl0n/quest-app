@@ -1,0 +1,54 @@
+<div class="qa-compact-paginator">
+  <button
+    type="button"
+    mat-icon-button
+    class="qa-compact-paginator__icon-button"
+    [disabled]="disabled() || !canGoPrevious()"
+    [attr.aria-label]="previousLabel()"
+    [title]="previousLabel()"
+    (click)="onPreviousClick()"
+  >
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+
+  <div class="qa-compact-paginator__center">
+    <div class="qa-compact-paginator__page">
+      <span class="qa-compact-paginator__page-label">{{ pageLabel() }}</span>
+      <span class="qa-compact-paginator__page-value">{{ pageNumber() }}</span>
+    </div>
+
+    <span
+      class="qa-compact-paginator__separator"
+      aria-hidden="true"
+      >·</span
+    >
+
+    <label class="qa-compact-paginator__page-size-field">
+      <span class="qa-compact-paginator__page-size-label">{{ pageSizeLabel() }}</span>
+
+      <select
+        class="qa-compact-paginator__page-size-select"
+        [disabled]="disabled()"
+        [attr.aria-label]="pageSizeLabel()"
+        [value]="pageSize()"
+        (change)="onPageSizeSelectChange($event)"
+      >
+        @for (option of pageSizeOptions(); track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <button
+    type="button"
+    mat-icon-button
+    class="qa-compact-paginator__icon-button"
+    [disabled]="disabled() || !canGoNext()"
+    [attr.aria-label]="nextLabel()"
+    [title]="nextLabel()"
+    (click)="onNextClick()"
+  >
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+</div>

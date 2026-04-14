@@ -1,0 +1,63 @@
+name: quest-app
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: quest-app-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-quest_app}
+      POSTGRES_USER: ${POSTGRES_USER:-quest_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-quest_app}
+      # Требование: корректная работа с русской сортировкой через ICU
+      POSTGRES_INITDB_ARGS: '--locale-provider=icu --icu-locale=ru-RU'
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - quest_app_pgdata:/var/lib/postgresql/data
+    networks:
+      - quest-app-net
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB} -h 127.0.0.1 -p 5432',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2g
+
+  prisma-studio:
+    build:
+      context: ..
+      dockerfile: docker/prisma-studio/Dockerfile
+    container_name: quest-app-prisma-studio
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL_DOCKER}
+    ports:
+      - '${PRISMA_STUDIO_PORT:-5555}:5555'
+    networks:
+      - quest-app-net
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512m
+
+networks:
+  quest-app-net:
+    name: quest-app-net
+
+volumes:
+  quest_app_pgdata:
+    name: quest-app-pgdata

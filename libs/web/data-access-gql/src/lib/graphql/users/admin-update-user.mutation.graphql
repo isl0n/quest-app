@@ -1,0 +1,8 @@
+mutation AdminUpdateUser($input: AdminUpdateUserInput!) {
+  adminUpdateUser(input: $input) {
+    id
+    userName
+    email
+    role
+  }
+}

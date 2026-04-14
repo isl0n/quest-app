@@ -1,0 +1,5 @@
+query Questions($args: QuestionListArgs) {
+  questions(args: $args) {
+    ...QuestionAdminFields
+  }
+}

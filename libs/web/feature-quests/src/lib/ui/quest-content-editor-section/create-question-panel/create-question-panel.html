@@ -1,0 +1,80 @@
+<div #panelElement class="qa-quest-edit__create-panel-anchor">
+  <qa-card class="qa-quest-edit__content-card qa-quest-edit__content-card_compact">
+    <div class="qa-quest-edit__create-panel">
+      <div class="qa-quest-edit__create-panel-copy">
+        <h3 class="qa-quest-edit__detail-title">Новый вопрос</h3>
+        <p class="qa-quest-edit__detail-text">
+          Введите текст и выберите место нового вопроса в списке. Если номер уже занят, порядок вопросов обновится автоматически.
+        </p>
+      </div>
+
+      <div class="qa-quest-edit__create-panel-meta">
+        <span class="qa-quest-edit__question-badge"> Квест: {{ questTitle() }} </span>
+        <span class="qa-quest-edit__question-badge">
+          Следующий порядок: {{ nextQuestionOrder() }}
+        </span>
+      </div>
+
+      <form
+        class="qa-quest-edit__create-form"
+        [formGroup]="form()"
+        (ngSubmit)="handleSubmit()"
+        novalidate
+      >
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Текст вопроса</mat-label>
+          <textarea
+            #questionTextInput
+            matInput
+            rows="4"
+            [formControl]="questionTextControl()"
+          ></textarea>
+
+          @if (questionTextErrorMessage(); as errorMessage) {
+            <mat-error>{{ errorMessage }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="qa-quest-edit__order-field">
+          <mat-label>Порядок</mat-label>
+          <input
+            matInput
+            type="number"
+            min="1"
+            [formControl]="questionOrderControl()"
+          />
+
+          @if (questionOrderErrorMessage(); as errorMessage) {
+            <mat-error>{{ errorMessage }}</mat-error>
+          }
+        </mat-form-field>
+
+        @if (submitErrorMessage(); as errorMessage) {
+          <div role="alert" aria-live="polite" class="qa-quest-edit__error">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <div class="qa-quest-edit__create-actions">
+          <button type="button" mat-button (click)="handleCancel()">Отмена</button>
+
+          <button
+            type="submit"
+            mat-flat-button
+            [disabled]="isQuestionSubmitting() || isPageSubmitting()"
+          >
+            <span class="qa-quest-edit__submit-content qa-inline-loading">
+              @if (isQuestionSubmitting()) {
+                <mat-progress-spinner diameter="18" mode="indeterminate"></mat-progress-spinner>
+                <span>Сохраняем…</span>
+              } @else {
+                <mat-icon>save</mat-icon>
+                <span>Создать вопрос</span>
+              }
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </qa-card>
+</div>

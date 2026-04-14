@@ -1,0 +1,45 @@
+{
+  "name": "web-data-access-gql",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/web/data-access-gql/src",
+  "prefix": "qa",
+  "projectType": "library",
+  "tags": [
+    "scope:web",
+    "type:data-access"
+  ],
+  "targets": {
+    "test": {
+      "executor": "@nx/angular:unit-test",
+      "options": {
+        "buildTarget": "web:build:development",
+        "runner": "vitest",
+        "tsConfig": "libs/web/data-access-gql/tsconfig.spec.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "gql-schema": {
+      "executor": "nx:run-commands",
+      "outputs": [
+        "{workspaceRoot}/libs/web/data-access-gql/schema.graphql"
+      ],
+      "options": {
+        "command": "tsx tools/graphql/snapshot-schema.ts --out libs/web/data-access-gql/schema.graphql"
+      }
+    },
+    "gql-generate": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        "web-data-access-gql:gql-schema"
+      ],
+      "outputs": [
+        "{workspaceRoot}/libs/web/data-access-gql/src/lib/generated"
+      ],
+      "options": {
+        "command": "graphql-codegen --config libs/web/data-access-gql/codegen.yml"
+      }
+    }
+  }
+}

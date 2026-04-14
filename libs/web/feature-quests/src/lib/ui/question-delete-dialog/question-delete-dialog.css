@@ -1,0 +1,86 @@
+:host {
+  display: block;
+  max-width: 100%;
+}
+
+.qa-question-delete-dialog {
+  display: grid;
+  gap: 1rem;
+  width: min(34rem, calc(100vw - 2rem));
+  max-width: 100%;
+  min-width: 0;
+  padding-top: 0.25rem;
+  overflow-x: hidden;
+}
+
+.qa-question-delete-dialog__intro {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.qa-question-delete-dialog__message,
+.qa-question-delete-dialog__hint,
+.qa-question-delete-dialog__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.qa-question-delete-dialog__message {
+  font-size: 0.95rem;
+  line-height: 1.5rem;
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-question-delete-dialog__text {
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 0.875rem;
+  background: var(--mat-sys-surface-container-low);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-question-delete-dialog__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.qa-question-delete-dialog__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 999px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container);
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.qa-question-delete-dialog__hint {
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.qa-question-delete-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.qa-question-delete-dialog__confirm {
+  background: color-mix(in srgb, var(--mat-sys-error) 88%, black 12%);
+  color: var(--mat-sys-on-error);
+}
+
+@media (max-width: 640px) {
+  .qa-question-delete-dialog {
+    width: calc(100vw - 1.5rem);
+  }
+}

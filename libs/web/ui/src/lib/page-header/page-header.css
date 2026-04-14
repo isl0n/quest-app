@@ -1,0 +1,7 @@
+:host {
+  display: block;
+}
+
+.qa-page-header__subtitle {
+  color: var(--mat-sys-on-surface-variant);
+}

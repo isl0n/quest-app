@@ -1,0 +1,75 @@
+:host {
+  display: block;
+}
+
+.qa-profile__field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.qa-profile__filter-field {
+  max-width: 100%;
+}
+
+.qa-profile__label {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.qa-profile__value {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-profile__control {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+  padding: 0.6875rem 0.875rem;
+  font: inherit;
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-profile__control:focus {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+
+.qa-profile__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.qa-profile__summary-badge {
+  gap: 0.25rem;
+}
+
+.qa-profile__summary-label {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.qa-profile__summary-value {
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-profile__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-high);
+  padding: 0.25rem 0.625rem;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface);
+}
+
+

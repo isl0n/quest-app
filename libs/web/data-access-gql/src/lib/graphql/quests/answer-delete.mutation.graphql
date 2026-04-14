@@ -1,0 +1,6 @@
+mutation AnswerDelete($id: ID!) {
+  answerDelete(id: $id) {
+    id
+    questionId
+  }
+}

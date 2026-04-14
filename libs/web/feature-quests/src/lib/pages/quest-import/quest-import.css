@@ -1,0 +1,352 @@
+:host {
+  display: block;
+}
+
+.qa-quest-import__header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.qa-quest-import__card,
+.qa-quest-import__preview-card {
+  display: block;
+}
+
+.qa-quest-import__layout,
+.qa-quest-import__preview-layout,
+.qa-quest-import__intro,
+.qa-quest-import__picker-block,
+.qa-quest-import__drop-zone,
+.qa-quest-import__placeholder,
+.qa-quest-import__placeholder-copy,
+.qa-quest-import__selected-file,
+.qa-quest-import__selected-file-copy,
+.qa-quest-import__status,
+.qa-quest-import__status-copy,
+.qa-quest-import__issues,
+.qa-quest-import__preview-list,
+.qa-quest-import__quest-item,
+.qa-quest-import__quest-copy,
+.qa-quest-import__question-copy {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.qa-quest-import__layout,
+.qa-quest-import__preview-layout {
+  gap: 1.25rem;
+}
+
+.qa-quest-import__section-title,
+.qa-quest-import__issues-title,
+.qa-quest-import__status-title,
+.qa-quest-import__quest-title,
+.qa-quest-import__placeholder-title,
+.qa-quest-import__selected-file-title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-quest-import__section-title {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+
+.qa-quest-import__issues-title,
+.qa-quest-import__status-title,
+.qa-quest-import__quest-title,
+.qa-quest-import__placeholder-title,
+.qa-quest-import__selected-file-title {
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+}
+
+.qa-quest-import__section-text,
+.qa-quest-import__placeholder-text,
+.qa-quest-import__selected-file-meta,
+.qa-quest-import__status-text,
+.qa-quest-import__issues-path,
+.qa-quest-import__quest-description,
+.qa-quest-import__question-meta,
+.qa-quest-import__drop-zone-text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.qa-quest-import__file-input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.qa-quest-import__picker-actions,
+.qa-quest-import__actions,
+.qa-quest-import__summary-badges,
+.qa-quest-import__issues-header,
+.qa-quest-import__status-header,
+.qa-quest-import__quest-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.qa-quest-import__drop-zone,
+.qa-quest-import__placeholder,
+.qa-quest-import__selected-file,
+.qa-quest-import__status,
+.qa-quest-import__issues,
+.qa-quest-import__quest-item {
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 1rem;
+  background: var(--mat-sys-surface-container-low);
+  padding: 1rem;
+}
+
+.qa-quest-import__drop-zone {
+  gap: 0.5rem;
+  border-style: dashed;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.qa-quest-import__drop-zone:hover,
+.qa-quest-import__drop-zone:focus-visible {
+  border-color: color-mix(in srgb, var(--mat-sys-primary) 45%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--mat-sys-primary-container) 30%,
+    var(--mat-sys-surface-container-low)
+  );
+  outline: none;
+}
+
+.qa-quest-import__drop-zone:focus-visible {
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--mat-sys-primary) 18%, transparent);
+}
+
+.qa-quest-import__drop-zone_active {
+  border-color: var(--mat-sys-primary);
+  background: color-mix(
+    in srgb,
+    var(--mat-sys-primary-container) 42%,
+    var(--mat-sys-surface-container-low)
+  );
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--mat-sys-primary) 14%, transparent);
+  transform: translateY(-1px);
+}
+
+.qa-quest-import__drop-zone_disabled {
+  cursor: default;
+  opacity: 0.72;
+  transform: none;
+}
+
+.qa-quest-import__drop-zone_disabled:hover,
+.qa-quest-import__drop-zone_disabled:focus-visible {
+  border-color: var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-low);
+  box-shadow: none;
+}
+
+.qa-quest-import__drop-zone .qa-quest-import__placeholder,
+.qa-quest-import__drop-zone .qa-quest-import__selected-file {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+.qa-quest-import__drop-zone-text code,
+.qa-quest-import__section-text code,
+.qa-quest-import__hint-list code {
+  font-size: 0.8125rem;
+}
+
+.qa-quest-import__placeholder {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: flex-start;
+}
+
+.qa-quest-import__placeholder mat-icon,
+.qa-quest-import__selected-file-header mat-icon,
+.qa-quest-import__status-header mat-icon {
+  flex: 0 0 auto;
+  margin-top: 0.125rem;
+}
+
+.qa-quest-import__selected-file-header {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.qa-quest-import__hint-list,
+.qa-quest-import__issues-list,
+.qa-quest-import__question-list {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.qa-quest-import__issues-item,
+.qa-quest-import__question-item {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.qa-quest-import__issues-message,
+.qa-quest-import__question-text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-quest-import__question-text {
+  font-weight: 500;
+}
+
+.qa-quest-import__summary-badges {
+  gap: 0.5rem;
+}
+
+.qa-quest-import__summary-badges_compact {
+  justify-content: flex-start;
+}
+
+.qa-quest-import__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container);
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.qa-quest-import__status {
+  gap: 1rem;
+}
+
+.qa-quest-import__status_success {
+  border-color: color-mix(in srgb, var(--mat-sys-primary) 30%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--mat-sys-primary-container) 72%,
+    var(--mat-sys-surface)
+  );
+}
+
+.qa-quest-import__submit-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.qa-quest-import__submit-content mat-icon,
+.qa-quest-import__submit-content .mat-icon {
+  display: block;
+  flex: 0 0 1.125rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  font-size: 1.125rem;
+  line-height: 1.125rem;
+  margin: 0;
+}
+
+.qa-quest-import__submit-content mat-progress-spinner {
+  flex: 0 0 auto;
+}
+
+.qa-quest-import__status_success .qa-quest-import__status-header mat-icon,
+.qa-quest-import__status_success .qa-quest-import__status-title {
+  color: var(--mat-sys-primary);
+}
+
+.qa-quest-import__status_warning {
+  border-color: color-mix(in srgb, var(--mat-sys-tertiary) 30%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--mat-sys-tertiary-container) 78%,
+    var(--mat-sys-surface)
+  );
+}
+
+.qa-quest-import__status_warning .qa-quest-import__status-header mat-icon,
+.qa-quest-import__status_warning .qa-quest-import__status-title {
+  color: var(--mat-sys-tertiary);
+}
+
+.qa-quest-import__status_error,
+.qa-quest-import__issues_error {
+  border-color: var(--mat-sys-error);
+  background: var(--mat-sys-error-container);
+}
+
+.qa-quest-import__status_error .qa-quest-import__status-header mat-icon,
+.qa-quest-import__status_error .qa-quest-import__status-title,
+.qa-quest-import__issues_error .qa-quest-import__issues-title {
+  color: var(--mat-sys-error);
+}
+
+.qa-quest-import__issues_warning {
+  border-color: color-mix(in srgb, var(--mat-sys-tertiary) 30%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--mat-sys-tertiary-container) 78%,
+    var(--mat-sys-surface)
+  );
+}
+
+.qa-quest-import__issues_warning .qa-quest-import__issues-title {
+  color: var(--mat-sys-tertiary);
+}
+
+.qa-quest-import__quest-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.qa-quest-import__question-list {
+  padding-left: 1rem;
+}
+
+.qa-quest-import__error {
+  border: 1px solid var(--mat-sys-error);
+  border-radius: 0.875rem;
+  background: var(--mat-sys-error-container);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--mat-sys-on-error-container);
+}
+
+@media (max-width: 640px) {
+  .qa-quest-import__header-actions,
+  .qa-quest-import__actions {
+    justify-content: flex-start;
+  }
+
+  .qa-quest-import__placeholder,
+  .qa-quest-import__quest-header {
+    grid-template-columns: 1fr;
+  }
+}

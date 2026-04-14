@@ -1,0 +1,65 @@
+<h2 mat-dialog-title>Перенести результат в архив?</h2>
+
+<div
+  mat-dialog-content
+  class="qa-result-archive-dialog"
+>
+  <div class="qa-result-archive-dialog__intro">
+    <p class="qa-result-archive-dialog__message">
+      Результат будет перемещён в архив.
+    </p>
+
+    <div class="qa-result-archive-dialog__details">
+      <div class="qa-result-archive-dialog__title">{{ data.title }}</div>
+
+      @if (data.subtitle) {
+        <div class="qa-result-archive-dialog__subtitle">{{ data.subtitle }}</div>
+      }
+
+      <div class="qa-result-archive-dialog__meta">
+        <span class="qa-result-archive-dialog__badge">
+          {{ data.completedAt | date: 'dd.MM.yyyy, HH:mm' }}
+        </span>
+        <span class="qa-result-archive-dialog__badge">Баллы: {{ data.score }}</span>
+      </div>
+    </div>
+  </div>
+
+  <form
+    class="qa-result-archive-dialog__form"
+    [formGroup]="form"
+  >
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Комментарий</mat-label>
+      <textarea
+        matInput
+        rows="4"
+        formControlName="reason"
+        placeholder="Необязательно. Например: дубль, тестовые данные, очистка списка."
+      ></textarea>
+    </mat-form-field>
+  </form>
+</div>
+
+<div
+  mat-dialog-actions
+  align="end"
+  class="qa-result-archive-dialog__actions"
+>
+  <button
+    mat-button
+    type="button"
+    (click)="close()"
+  >
+    Отмена
+  </button>
+
+  <button
+    mat-flat-button
+    type="button"
+    class="qa-result-archive-dialog__confirm"
+    (click)="confirm()"
+  >
+    Перенести в архив
+  </button>
+</div>

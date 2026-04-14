@@ -1,0 +1,27 @@
+fragment QuestResultArchiveListItem on QuestResultArchive {
+  id
+  score
+  completedAt
+  archivedAt
+  reason
+  user {
+    id
+    userName
+  }
+  quest {
+    id
+    title
+  }
+  archivedBy {
+    userName
+  }
+}
+
+query QuestResultArchives($args: QuestResultArchiveListArgs) {
+  questResultArchivesPage(args: $args) {
+    items {
+      ...QuestResultArchiveListItem
+    }
+    totalCount
+  }
+}

@@ -1,0 +1,11 @@
+query MyQuestTotalResults($args: MyQuestTotalResultsArgs) {
+  myQuestTotalResults(args: $args) {
+    id
+    completedAt
+    score
+    questId
+    quest {
+      title
+    }
+  }
+}

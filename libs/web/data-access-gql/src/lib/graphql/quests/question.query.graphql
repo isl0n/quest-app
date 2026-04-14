@@ -1,0 +1,5 @@
+query Question($id: ID!) {
+  question(id: $id) {
+    ...QuestionAdminFields
+  }
+}

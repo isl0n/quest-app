@@ -1,0 +1,21 @@
+/* Tailwind CSS v4 (PostCSS) baseline.
+   Note: scanning is restricted to ./app; add @source directives for libs used by the app.
+   See Nx docs on Tailwind v4 in monorepos. */
+
+@import "tailwindcss" source("./app");
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source "../../../libs/web";
+@source "../../../libs/shared";
+
+.qa-inline-loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.qa-inline-loading mat-progress-spinner,
+.qa-inline-loading .mat-mdc-progress-spinner {
+  flex: 0 0 auto;
+}

@@ -1,0 +1,105 @@
+<div class="space-y-6">
+  <qa-page-header
+    title="Новый квест"
+    subtitle="Создайте квест, а затем добавьте вопросы и ответы."
+  >
+    <a
+      qaPageActions
+      mat-stroked-button
+      [routerLink]="['/quests']"
+    >
+      <mat-icon>arrow_back</mat-icon>
+      К списку
+    </a>
+  </qa-page-header>
+
+  <qa-card class="qa-quest-add__card">
+    <div class="qa-quest-add__layout">
+      <div class="qa-quest-add__intro">
+        <h2 class="qa-quest-add__section-title">Основные данные</h2>
+        <p class="qa-quest-add__section-text">
+          Новый квест сохраняется как черновик. Опубликовать его можно позже.
+        </p>
+      </div>
+
+      <form
+        class="qa-quest-add__form"
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+        novalidate
+      >
+        <div class="qa-quest-add__fields">
+          <mat-form-field
+            appearance="outline"
+            class="w-full"
+          >
+            <mat-label>Название</mat-label>
+            <input
+              matInput
+              type="text"
+              autocomplete="off"
+              [formControl]="titleControl"
+            />
+
+            @if (getTitleErrorMessage(); as errorMessage) {
+              <mat-error>{{ errorMessage }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field
+            appearance="outline"
+            class="w-full"
+          >
+            <mat-label>Описание</mat-label>
+            <textarea
+              matInput
+              rows="6"
+              [formControl]="descriptionControl"
+            ></textarea>
+
+            @if (getDescriptionErrorMessage(); as errorMessage) {
+              <mat-error>{{ errorMessage }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        @if (submitErrorMessage(); as errorMessage) {
+          <div
+            role="alert"
+            aria-live="polite"
+            class="qa-quest-add__error"
+          >
+            {{ errorMessage }}
+          </div>
+        }
+
+        <div class="qa-quest-add__actions">
+          <a
+            mat-button
+            [routerLink]="['/quests']"
+          >
+            Отмена
+          </a>
+
+          <button
+            type="submit"
+            mat-flat-button
+            [disabled]="isSubmitting()"
+          >
+            <span class="qa-quest-add__submit-content qa-inline-loading">
+              @if (isSubmitting()) {
+                <mat-progress-spinner
+                  diameter="18"
+                  mode="indeterminate"
+                ></mat-progress-spinner>
+                <span>Создаём…</span>
+              } @else {
+                <span>Создать квест</span>
+              }
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </qa-card>
+</div>

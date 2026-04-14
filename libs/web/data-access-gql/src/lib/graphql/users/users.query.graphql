@@ -1,0 +1,11 @@
+query Users($args: UserListArgs) {
+  usersPage(args: $args) {
+    items {
+      id
+      userName
+      email
+      role
+    }
+    totalCount
+  }
+}

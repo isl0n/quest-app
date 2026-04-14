@@ -1,0 +1,50 @@
+<h2 mat-dialog-title>Удалить вопрос?</h2>
+
+<div
+  mat-dialog-content
+  class="qa-question-delete-dialog"
+>
+  <div class="qa-question-delete-dialog__intro">
+    <p class="qa-question-delete-dialog__message">
+      Вопрос <strong>№{{ data.order }}</strong> будет удалён.
+    </p>
+
+    <p class="qa-question-delete-dialog__text">{{ data.text }}</p>
+  </div>
+
+  <div class="qa-question-delete-dialog__meta">
+    <span class="qa-question-delete-dialog__badge">
+      Ответов: {{ data.answerCount }}
+    </span>
+    <span class="qa-question-delete-dialog__badge">
+      Правильных: {{ data.correctAnswerCount }}
+    </span>
+  </div>
+
+  <p class="qa-question-delete-dialog__hint">
+    Вместе с вопросом удалятся и все ответы. Восстановить их не получится.
+  </p>
+</div>
+
+<div
+  mat-dialog-actions
+  align="end"
+  class="qa-question-delete-dialog__actions"
+>
+  <button
+    mat-button
+    type="button"
+    (click)="close()"
+  >
+    Отмена
+  </button>
+
+  <button
+    mat-flat-button
+    type="button"
+    class="qa-question-delete-dialog__confirm"
+    (click)="confirm()"
+  >
+    Удалить вопрос
+  </button>
+</div>

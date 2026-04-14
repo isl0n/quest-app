@@ -1,0 +1,69 @@
+<form
+  class="qa-quest-edit__question-edit-form"
+  [formGroup]="form()"
+  (ngSubmit)="handleSubmit()"
+  novalidate
+>
+  <div class="qa-quest-edit__create-panel-copy">
+    <h4 class="qa-quest-edit__detail-title">Редактирование вопроса</h4>
+    <p class="qa-quest-edit__detail-text">
+      Измените текст вопроса и его место в списке. Если номер уже занят, порядок вопросов обновится автоматически.
+    </p>
+  </div>
+
+  <div class="qa-quest-edit__create-panel-meta">
+    <span class="qa-quest-edit__question-badge"> Код: {{ questionId() }} </span>
+    <span class="qa-quest-edit__question-badge">
+      Текущий порядок: {{ currentQuestionOrder() }}
+    </span>
+  </div>
+
+  <mat-form-field appearance="outline" class="w-full">
+    <mat-label>Текст вопроса</mat-label>
+    <textarea matInput rows="4" [formControl]="questionTextControl()"></textarea>
+
+    @if (questionTextErrorMessage(); as errorMessage) {
+      <mat-error>{{ errorMessage }}</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="qa-quest-edit__order-field">
+    <mat-label>Порядок</mat-label>
+    <input matInput type="number" min="1" [formControl]="questionOrderControl()" />
+
+    @if (questionOrderErrorMessage(); as errorMessage) {
+      <mat-error>{{ errorMessage }}</mat-error>
+    }
+  </mat-form-field>
+
+  @if (submitErrorMessage(); as errorMessage) {
+    <div role="alert" aria-live="polite" class="qa-quest-edit__error">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <div class="qa-quest-edit__create-actions">
+    <button type="button" mat-button (click)="handleCancel()">Отмена</button>
+
+    <button
+      type="submit"
+      mat-flat-button
+      [disabled]="
+        isQuestionUpdating() ||
+        isQuestionSubmitting() ||
+        isPageSubmitting() ||
+        hasPendingDelete()
+      "
+    >
+      <span class="qa-quest-edit__submit-content qa-inline-loading">
+        @if (isQuestionUpdating()) {
+          <mat-progress-spinner diameter="18" mode="indeterminate"></mat-progress-spinner>
+          <span>Сохраняем…</span>
+        } @else {
+          <mat-icon>save</mat-icon>
+          <span>Сохранить вопрос</span>
+        }
+      </span>
+    </button>
+  </div>
+</form>

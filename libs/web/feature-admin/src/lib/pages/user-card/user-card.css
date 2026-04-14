@@ -1,0 +1,110 @@
+:host {
+  display: block;
+}
+
+.qa-user-card__header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.qa-user-card__fields {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.qa-user-card__field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.qa-user-card__label {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.qa-user-card__value {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-user-card__value_break-all {
+  overflow-wrap: anywhere;
+}
+
+.qa-user-card__code {
+  border-radius: 0.75rem;
+  background: var(--mat-sys-surface-container);
+  padding: 0.375rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.qa-user-card__stats {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.qa-user-card__stat {
+  display: grid;
+  gap: 0.25rem;
+  border-radius: 1rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-low);
+  padding: 0.875rem 1rem;
+}
+
+.qa-user-card__stat-label {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.qa-user-card__stat-value {
+  font-size: 1.375rem;
+  line-height: 1.875rem;
+  font-weight: 700;
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-user-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container);
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+@media (max-width: 640px) {
+  .qa-user-card__header-actions {
+    justify-content: flex-start;
+  }
+}
+
+.qa-user-card__paginator {
+  margin-top: 0.75rem;
+  border-radius: 1rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: color-mix(
+    in srgb,
+    var(--mat-sys-surface-container-low) 92%,
+    var(--mat-sys-surface)
+  );
+  overflow: hidden;
+}
+
+.qa-user-card__section-description {
+  color: var(--mat-sys-on-surface-variant);
+}

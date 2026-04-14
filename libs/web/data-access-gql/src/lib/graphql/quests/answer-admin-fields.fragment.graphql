@@ -1,0 +1,6 @@
+fragment AnswerAdminFields on Answer {
+  id
+  questionId
+  text
+  isCorrect
+}

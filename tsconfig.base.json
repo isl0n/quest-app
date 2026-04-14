@@ -1,0 +1,50 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2015",
+    "module": "esnext",
+    "lib": ["es2020", "dom"],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@quest-app/web-feature-auth": ["libs/web/feature-auth/src/index.ts"],
+      "@quest-app/api-feature-auth": ["libs/api/feature-auth/src/index.ts"],
+      "@quest-app/api-data-access-prisma": [
+        "libs/api/data-access-prisma/src/index.ts"
+      ],
+      "@quest-app/api-data-access-prisma/prisma": [
+        "libs/api/data-access-prisma/src/lib/prisma-client.ts"
+      ],
+      "@quest-app/api-data-access-prisma/gql": [
+        "libs/api/data-access-prisma/src/lib/gql.ts"
+      ],
+      "@quest-app/api-feature-config": ["libs/api/feature-config/src/index.ts"],
+      "@quest-app/api-feature-quests": ["libs/api/feature-quests/src/index.ts"],
+      "@quest-app/api-feature-results": [
+        "libs/api/feature-results/src/index.ts"
+      ],
+      "@quest-app/api-feature-users": ["libs/api/feature-users/src/index.ts"],
+      "@quest-app/web-data-access-auth": [
+        "libs/web/data-access-auth/src/index.ts"
+      ],
+      "@quest-app/web-data-access-gql": [
+        "libs/web/data-access-gql/src/index.ts"
+      ],
+      "@quest-app/web-feature-quests": ["libs/web/feature-quests/src/index.ts"],
+      "@quest-app/web-feature-admin": ["libs/web/feature-admin/src/index.ts"],
+      "@quest-app/web-ui": ["libs/web/ui/src/index.ts"],
+      "@quest-app/web-util-auth": ["libs/web/util-auth/src/index.ts"],
+      "@quest-app/shared-env": ["libs/shared/env/src/index.ts"],
+      "@quest-app/api-util-authz": ["libs/api/util-authz/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "tmp"]
+}

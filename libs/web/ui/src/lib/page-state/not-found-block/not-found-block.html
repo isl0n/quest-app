@@ -1,0 +1,13 @@
+<qa-empty-state
+  [title]="title()"
+  [message]="message()"
+  icon="search_off"
+>
+  <a
+    qaEmptyActions
+    mat-stroked-button
+    [routerLink]="[homeLink()]"
+  >
+    {{ actionLabel() }}
+  </a>
+</qa-empty-state>

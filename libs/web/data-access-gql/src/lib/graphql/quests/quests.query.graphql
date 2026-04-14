@@ -1,0 +1,19 @@
+query Quests($args: QuestListArgs) {
+  questsPage(args: $args) {
+    items {
+      id
+      title
+      description
+      createdAt
+      isDraft
+      author {
+        id
+        userName
+      }
+      _count {
+        questions
+      }
+    }
+    totalCount
+  }
+}

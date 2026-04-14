@@ -1,0 +1,218 @@
+<div class="space-y-6">
+  <qa-page-header
+    title="Пользователи"
+    subtitle="Поиск и управление пользователями в одном списке."
+  >
+    <a
+      qaPageActions
+      mat-flat-button
+      [routerLink]="['/users', 'add']"
+    >
+      <mat-icon>add</mat-icon>
+      Добавить
+    </a>
+  </qa-page-header>
+
+  <qa-list-controls-panel
+    title="Фильтры и сортировка"
+    [description]="
+      'Выберите нужные параметры и нажмите «Применить». Панель можно свернуть в любой момент.'
+    "
+    [expanded]="controlsExpanded()"
+    [applyDisabled]="!store.isDirty() || store.isLoading()"
+    [refreshDisabled]="store.isLoading()"
+    [resetDisabled]="store.isLoading()"
+    [toggleDisabled]="store.isLoading()"
+    [highlightActiveControls]="hasCustomAppliedControls()"
+    [highlightActiveControlsLabel]="highlightActiveControlsLabel()"
+    (applyClicked)="applyView()"
+    (refreshClicked)="refresh()"
+    (resetClicked)="resetView()"
+    (expandedChange)="onControlsExpandedChange($event)"
+  >
+    <div
+      qaListControlsSummary
+      class="qa-users__summary"
+    >
+      @for (item of summaryItems(); track item.key) {
+        <span class="qa-users__badge qa-users__summary-badge">
+          <span class="qa-users__summary-label">{{ item.label }}:</span>
+          <span class="qa-users__summary-value">{{ item.value }}</span>
+        </span>
+      }
+    </div>
+
+    <div qaListControlsBody>
+      <div
+        class="grid gap-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_220px_260px]"
+      >
+        <label class="qa-users__field">
+          <span class="qa-users__label">Имя пользователя</span>
+          <input
+            class="qa-users__control"
+            type="text"
+            placeholder="Например, roman"
+            [value]="store.view().userNameContains"
+            (input)="onUserNameInput($event)"
+            (keydown)="onFilterKeydown($event)"
+          />
+        </label>
+
+        <label class="qa-users__field">
+          <span class="qa-users__label">Email</span>
+          <input
+            class="qa-users__control"
+            type="text"
+            placeholder="Например, admin@example.com"
+            [value]="store.view().emailContains"
+            (input)="onEmailInput($event)"
+            (keydown)="onFilterKeydown($event)"
+          />
+        </label>
+
+        <label class="qa-users__field">
+          <span class="qa-users__label">Роль</span>
+          <select
+            class="qa-users__control"
+            [value]="roleFilterValue()"
+            (change)="onRoleFilterChange($event)"
+          >
+            <option value="all">Все</option>
+            <option value="admin">Только администраторы</option>
+            <option value="user">Только пользователи</option>
+          </select>
+        </label>
+
+        <label class="qa-users__field">
+          <span class="qa-users__label">Сортировка</span>
+          <select
+            class="qa-users__control"
+            [value]="sortingValue()"
+            (change)="onSortingChange($event)"
+          >
+            <option value="userName:asc">Имя: А → Я</option>
+            <option value="userName:desc">Имя: Я → А</option>
+            <option value="email:asc">Email: A → Z</option>
+            <option value="email:desc">Email: Z → A</option>
+            <option value="role:asc">Роль: пользователь → администратор</option>
+            <option value="role:desc">Роль: администратор → пользователь</option>
+            <option value="id:asc">Код: ↑</option>
+            <option value="id:desc">Код: ↓</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </qa-list-controls-panel>
+
+  @if (store.isLoading() && store.items().length === 0) {
+    <qa-loading-block label="Загружаем список пользователей…" />
+  } @else if (store.hasError()) {
+    <qa-error-block
+      title="Не удалось загрузить пользователей"
+      [message]="store.errorMessage()"
+      (retry)="refresh()"
+    />
+  } @else if (store.isEmpty()) {
+    <qa-empty-state
+      icon="group_off"
+      title="Ничего не найдено"
+      message="Попробуйте изменить фильтры или сбросить параметры отображения."
+    >
+      <button
+        qaEmptyActions
+        type="button"
+        mat-stroked-button
+        (click)="resetView()"
+      >
+        Сбросить фильтры
+      </button>
+
+      <a
+        qaEmptyActions
+        mat-flat-button
+        [routerLink]="['/users', 'add']"
+      >
+        Добавить пользователя
+      </a>
+    </qa-empty-state>
+  } @else {
+    <section class="space-y-4">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-xl font-semibold">Пользователи</h2>
+          <span class="qa-users__badge">Всего: {{ store.totalCount() }}</span>
+        </div>
+        <p class="qa-users__section-description text-sm">
+          Выберите пользователя, чтобы открыть его страницу.
+        </p>
+      </div>
+
+      <div class="grid gap-2.5">
+        @for (user of store.items(); track user.id) {
+          <qa-card
+            class="qa-users__user-card"
+            [class.qa-users__user-card_selected]="
+              store.view().selectedUserId === user.id
+            "
+          >
+            <div class="qa-users__user-row">
+              <button
+                type="button"
+                class="qa-users__user-button"
+                (click)="selectUser(user.id)"
+              >
+                <div class="qa-users__user-main">
+                  <div class="qa-users__user-heading">
+                    <h3 class="qa-users__user-name">{{ user.userName }}</h3>
+                    <span
+                      class="qa-users__role-badge"
+                      [class.qa-users__role-badge_admin]="user.role === 'ADMIN'"
+                    >
+                      {{ roleLabel(user.role) }}
+                    </span>
+                  </div>
+
+                  <div class="qa-users__user-email">{{ user.email }}</div>
+                </div>
+              </button>
+
+              <div class="qa-users__user-actions">
+                <span class="qa-users__badge">Код: {{ user.id }}</span>
+
+                @if (store.view().selectedUserId === user.id) {
+                  <span class="qa-users__badge qa-users__badge_selected"
+                    >Выбран</span
+                  >
+                }
+
+                <a
+                  mat-icon-button
+                  class="qa-users__action-button"
+                  [routerLink]="['/users', user.id]"
+                  matTooltip="Открыть страницу"
+                  aria-label="Открыть страницу пользователя"
+                  title="Открыть страницу пользователя"
+                  (click)="selectUser(user.id)"
+                >
+                  <mat-icon>arrow_forward</mat-icon>
+                </a>
+              </div>
+            </div>
+          </qa-card>
+        }
+      </div>
+
+      <mat-paginator
+        class="qa-users__paginator qa-mat-paginator-compact"
+        [length]="store.totalCount()"
+        [pageIndex]="store.appliedView().pageIndex"
+        [pageSize]="store.appliedView().pageSize"
+        [pageSizeOptions]="pageSizeOptions"
+        [showFirstLastButtons]="true"
+        [disabled]="store.isLoading()"
+        aria-label="Пагинация списка пользователей"
+        (page)="onPageChange($event)"
+      />
+    </section>
+  }
+</div>

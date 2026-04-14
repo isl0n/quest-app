@@ -1,0 +1,126 @@
+:host {
+  display: block;
+}
+
+.qa-compact-paginator {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid
+    color-mix(in srgb, var(--mat-sys-outline-variant) 72%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(
+    in srgb,
+    var(--mat-sys-surface-container-low) 60%,
+    transparent
+  );
+  padding: 0.5rem 0.625rem;
+}
+
+.qa-compact-paginator__icon-button {
+  width: 1.875rem;
+  height: 1.875rem;
+  padding: 0;
+  border-radius: 9999px;
+}
+
+.qa-compact-paginator__icon-button .mat-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  font-size: 1.125rem;
+  line-height: 1.125rem;
+}
+
+.qa-compact-paginator__center {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.qa-compact-paginator__page {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.qa-compact-paginator__page-label,
+.qa-compact-paginator__page-size-label {
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  line-height: 1rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.qa-compact-paginator__page-value {
+  white-space: nowrap;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-compact-paginator__separator {
+  color: var(--mat-sys-outline);
+}
+
+.qa-compact-paginator__page-size-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.qa-compact-paginator__page-size-select {
+  min-height: 2rem;
+  width: auto;
+  min-width: 4.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+  padding: 0.3125rem 1.75rem 0.3125rem 0.75rem;
+  color: var(--mat-sys-on-surface);
+  font-size: 0.875rem;
+  outline: none;
+}
+
+.qa-compact-paginator__page-size-select:focus {
+  border-color: var(--mat-sys-primary);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--mat-sys-primary) 16%, transparent);
+}
+
+@media (max-width: 640px) {
+  .qa-compact-paginator {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+    gap: 0.625rem;
+  }
+
+  .qa-compact-paginator__center {
+    order: 1;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .qa-compact-paginator__separator {
+    display: none;
+  }
+
+  .qa-compact-paginator__page-size-field {
+    justify-content: center;
+  }
+
+  .qa-compact-paginator__icon-button:first-child {
+    order: 2;
+    justify-self: start;
+  }
+
+  .qa-compact-paginator__icon-button:last-child {
+    order: 3;
+    justify-self: end;
+  }
+}

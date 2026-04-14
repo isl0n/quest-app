@@ -1,0 +1,97 @@
+name: Postgres CI Job
+
+on:
+  workflow_call:
+    inputs:
+      job-name:
+        description: Display name for the reusable job
+        required: true
+        type: string
+      run-command:
+        description: Command to run after Prisma/bootstrap preparation
+        required: true
+        type: string
+      timeout-minutes:
+        description: Job timeout in minutes
+        required: false
+        default: 30
+        type: number
+      upload-coverage:
+        description: Whether to upload the coverage directory as an artifact
+        required: false
+        default: false
+        type: boolean
+      coverage-artifact-name:
+        description: Artifact name for uploaded coverage
+        required: false
+        default: coverage
+        type: string
+
+env:
+  NODE_ENV: test
+  POSTGRES_DB: quest_app
+  POSTGRES_USER: quest_app
+  POSTGRES_PASSWORD: quest_app
+  POSTGRES_PORT: 5432
+  PRISMA_STUDIO_PORT: 5555
+  DATABASE_URL: postgresql://quest_app:quest_app@localhost:5432/quest_app?schema=public
+  DATABASE_URL_DOCKER: postgresql://quest_app:quest_app@postgres:5432/quest_app?schema=public
+  API_PORT: 3000
+  API_PREFIX: api
+  JWT_SECRET: ci-quest-app-secret
+  JWT_ISSUER: quest-app.ci
+  JWT_ALGORITHM: HS256
+  JWT_EXPIRESIN: 5D
+  AUTH_RATE_LIMIT_TTL: 60000
+  AUTH_RATE_LIMIT_GLOBAL: 200
+  AUTH_RATE_LIMIT_LOGIN: 10
+  OUT_LIMIT: 100
+  OUT_MY_TOTAL_RESULTS_LIMIT: 20
+
+jobs:
+  postgres-job:
+    name: ${{ inputs.job-name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: quest_app
+          POSTGRES_USER: quest_app
+          POSTGRES_PASSWORD: quest_app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U quest_app -d quest_app"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-node-npm
+
+      - name: Generate Prisma client
+        run: npm run prisma:generate
+
+      - name: Apply Prisma migrations
+        run: npm run prisma:migrate
+
+      - name: Seed database
+        run: npm run prisma:db-seed
+
+      - name: Run job command
+        run: ${{ inputs.run-command }}
+
+      - name: Upload coverage artifacts
+        if: ${{ always() && inputs.upload-coverage }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.coverage-artifact-name }}
+          path: coverage
+          if-no-files-found: warn

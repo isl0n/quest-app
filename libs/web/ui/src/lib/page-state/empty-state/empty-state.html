@@ -1,0 +1,18 @@
+<qa-card class="text-center space-y-3">
+  @if (icon()) {
+  <div class="flex justify-center">
+    <mat-icon class="!text-4xl">{{ icon() }}</mat-icon>
+  </div>
+  }
+
+  <div class="space-y-1">
+    <div class="text-lg font-semibold">{{ title() }}</div>
+    @if (message()) {
+    <div class="qa-empty-state__message text-sm">{{ message() }}</div>
+    }
+  </div>
+
+  <div class="flex justify-center gap-2">
+    <ng-content select="[qaEmptyActions]" />
+  </div>
+</qa-card>

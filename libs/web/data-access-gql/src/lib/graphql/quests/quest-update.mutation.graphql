@@ -1,0 +1,9 @@
+mutation QuestUpdate($id: ID!, $input: QuestUpdateInput!) {
+  questUpdate(id: $id, input: $input) {
+    id
+    title
+    description
+    createdAt
+    isDraft
+  }
+}

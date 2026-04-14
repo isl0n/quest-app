@@ -1,0 +1,147 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+}
+
+.qa-quest-card__draft-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--mat-sys-tertiary) 30%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--mat-sys-tertiary-container) 80%,
+    var(--mat-sys-surface)
+  );
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+.qa-quest-card__field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.qa-quest-card__label {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.qa-quest-card__control {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+  padding: 0.6875rem 0.875rem;
+  font: inherit;
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-quest-card__control:focus {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+
+.qa-quest-card__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.qa-quest-card__summary-badge {
+  gap: 0.25rem;
+}
+
+.qa-quest-card__summary-label {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.qa-quest-card__summary-value {
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-quest-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-high);
+  padding: 0.25rem 0.625rem;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-quest-card__paginator {
+  margin-top: 0.75rem;
+  border-radius: 1rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: color-mix(
+    in srgb,
+    var(--mat-sys-surface-container-low) 92%,
+    var(--mat-sys-surface)
+  );
+  overflow: hidden;
+}
+
+.qa-quest-card__action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.qa-quest-card__action-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qa-quest-card__action-button_warn {
+  @include mat.icon-button-overrides(
+    (
+      icon-color: var(--mat-sys-error),
+      state-layer-color: var(--mat-sys-error),
+      ripple-color: color-mix(in srgb, var(--mat-sys-error) 18%, transparent)
+    )
+  );
+}
+
+.qa-quest-card__author-link {
+  color: var(--mat-sys-primary);
+  text-decoration: none;
+}
+
+.qa-quest-card__author-link:hover {
+  text-decoration: underline;
+}
+
+.qa-quest-card__author-link:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 0.125rem;
+  border-radius: 0.25rem;
+}
+
+.qa-quest-card__section-label,
+.qa-quest-card__meta,
+.qa-quest-card__muted,
+.qa-quest-card__body {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.qa-quest-card__value {
+  color: var(--mat-sys-on-surface);
+}
+
+.qa-quest-card__code {
+  background: var(--mat-sys-surface-container);
+  color: var(--mat-sys-on-surface-variant);
+}

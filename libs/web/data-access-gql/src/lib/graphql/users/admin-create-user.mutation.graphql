@@ -1,0 +1,8 @@
+mutation AdminCreateUser($input: AdminCreateUserInput!) {
+  adminCreateUser(input: $input) {
+    id
+    userName
+    email
+    role
+  }
+}

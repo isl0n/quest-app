@@ -1,0 +1,696 @@
+input AdminCreateUserInput {
+  email: String!
+  password: String!
+  role: Role
+  userName: String!
+}
+
+input AdminResetPasswordInput {
+  newPassword: String!
+  userId: ID!
+}
+
+input AdminUpdateUserInput {
+  email: String
+  id: ID!
+  role: Role
+  userName: String
+}
+
+type Answer {
+  id: ID!
+  isCorrect: Boolean!
+  question: Question!
+  questionId: String!
+  text: String!
+}
+
+type AnswerCountAggregate {
+  _all: Int!
+  id: Int!
+  isCorrect: Int!
+  questionId: Int!
+  text: Int!
+}
+
+input AnswerCreateInput {
+  isCorrect: Boolean
+  questionId: ID!
+  text: String!
+}
+
+input AnswerFilterInput {
+  isCorrect: Boolean
+  questionId: ID
+  questionIdIn: [ID!]
+  textContains: String
+}
+
+input AnswerListArgs {
+  filter: AnswerFilterInput
+  orderBy: [AnswerOrderByInput!]
+  skip: Int
+  take: Int
+}
+
+type AnswerMaxAggregate {
+  id: String
+  isCorrect: Boolean
+  questionId: String
+  text: String
+}
+
+type AnswerMinAggregate {
+  id: String
+  isCorrect: Boolean
+  questionId: String
+  text: String
+}
+
+input AnswerOrderByInput {
+  direction: SortOrder! = asc
+  field: AnswerOrderField!
+}
+
+enum AnswerOrderField {
+  IsCorrect
+  QuestionId
+  Text
+}
+
+input AnswerUpdateInput {
+  isCorrect: Boolean
+  text: String
+}
+
+type AuthPayload {
+  accessToken: String!
+}
+
+input ChangeMyPasswordInput {
+  currentPassword: String!
+  newPassword: String!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+type Mutation {
+  adminCreateUser(input: AdminCreateUserInput!): User!
+  adminDeleteUser(id: ID!): Boolean!
+  adminResetPassword(input: AdminResetPasswordInput!): Boolean!
+  adminUpdateUser(input: AdminUpdateUserInput!): User!
+  answerCreate(input: AnswerCreateInput!): Answer!
+  answerDelete(id: ID!): Answer!
+  answerUpdate(id: ID!, input: AnswerUpdateInput!): Answer!
+  changeMyPassword(input: ChangeMyPasswordInput!): Boolean!
+  login(input: LoginInput!): AuthPayload!
+  questCreate(input: QuestCreateInput!): Quest!
+  questDelete(id: ID!): Quest!
+  questImport(input: QuestImportInput!): QuestImportPayload!
+  questImportPreview(input: QuestImportInput!): QuestImportPreviewPayload!
+  questPass(input: PassQuestInput!): PassQuestPayload!
+  questResultArchiveCreate(input: QuestResultArchiveCreateInput!): QuestResultArchive!
+  questUpdate(id: ID!, input: QuestUpdateInput!): Quest!
+  questionCreate(input: QuestionCreateInput!): Question!
+  questionDelete(id: ID!): Question!
+  questionUpdate(id: ID!, input: QuestionUpdateInput!): Question!
+}
+
+input MyQuestResultArchivesArgs {
+  questId: ID
+  take: Int
+}
+
+input MyQuestResultsArgs {
+  questId: ID
+}
+
+input MyQuestTotalResultsArgs {
+  questId: ID
+  take: Int
+}
+
+input PassQuestAnswerInput {
+  answerId: ID!
+  questionId: ID!
+}
+
+input PassQuestInput {
+  answers: [PassQuestAnswerInput!]!
+  questId: ID!
+}
+
+type PassQuestPayload {
+  persisted: Boolean!
+  questResultId: ID
+  score: Int!
+  total: Int!
+}
+
+type Query {
+  answer(id: ID!): Answer
+  answers(args: AnswerListArgs): [Answer!]!
+  me: User!
+  myQuestResultArchives(args: MyQuestResultArchivesArgs): [QuestResultArchive!]!
+  myQuestResults(args: MyQuestResultsArgs): [QuestResult!]!
+  myQuestTotalResults(args: MyQuestTotalResultsArgs): [QuestResult!]!
+  quest(id: ID!): Quest!
+  questForPass(id: ID!): QuestForPassDto!
+  questPassStatus(id: ID!): QuestPassStatusDto!
+  questResult(id: ID!): QuestResult!
+  questResultArchive(id: ID!): QuestResultArchive!
+  questResultArchivesPage(args: QuestResultArchiveListArgs): QuestResultArchivePage!
+  questResultsPage(args: QuestResultListArgs): QuestResultPage!
+  question(id: ID!): Question
+  questions(args: QuestionListArgs): [Question!]!
+  questsPage(args: QuestListArgs): QuestPage!
+  user(id: ID!): User!
+  usersPage(args: UserListArgs): UserPage!
+}
+
+type Quest {
+  _count: QuestCount!
+  author: User!
+  authorId: String!
+  createdAt: DateTime!
+  description: String!
+  id: ID!
+  isDraft: Boolean!
+  questions: [Question!]
+  resultArchive: [QuestResultArchive!]
+  results: [QuestResult!]
+
+  """
+  Business invariant: quest titles must stay unique without case sensitivity.
+  Current slice intentionally relies on API create/update enforcement; DB-level hardening is tracked separately in docs/development/development-plan.md (5.2.1.1).
+  """
+  title: String!
+}
+
+type QuestCount {
+  questions: Int!
+  resultArchive: Int!
+  results: Int!
+}
+
+type QuestCountAggregate {
+  _all: Int!
+  authorId: Int!
+  createdAt: Int!
+  description: Int!
+  id: Int!
+  isDraft: Int!
+  title: Int!
+}
+
+input QuestCreateInput {
+  description: String!
+  title: String!
+}
+
+input QuestFilterInput {
+  authorId: ID
+  isDraft: Boolean
+  titleContains: String
+}
+
+type QuestForPassAnswerDto {
+  id: ID!
+  questionId: ID!
+  text: String!
+}
+
+type QuestForPassDto {
+  description: String!
+  id: ID!
+  questions: [QuestForPassQuestionDto!]!
+  title: String!
+}
+
+type QuestForPassQuestionDto {
+  answers: [QuestForPassAnswerDto!]!
+  id: ID!
+  multiCorrect: Boolean!
+  order: Int!
+  questId: ID!
+  text: String!
+}
+
+input QuestImportInput {
+  content: String!
+}
+
+type QuestImportIssue {
+  code: String!
+  message: String!
+  path: String!
+}
+
+type QuestImportPayload {
+  importedCount: Int!
+  quests: [Quest!]!
+}
+
+type QuestImportPreviewPayload {
+  answersCount: Int!
+  errors: [QuestImportIssue!]!
+  preview: [QuestImportPreviewQuest!]!
+  questionsCount: Int!
+  questsCount: Int!
+  valid: Boolean!
+  warnings: [QuestImportIssue!]!
+}
+
+type QuestImportPreviewQuest {
+  answersCount: Int!
+  correctAnswersCount: Int!
+  description: String!
+  questions: [QuestImportPreviewQuestion!]!
+  questionsCount: Int!
+  title: String!
+}
+
+type QuestImportPreviewQuestion {
+  answersCount: Int!
+  correctAnswersCount: Int!
+  text: String!
+}
+
+input QuestListArgs {
+  filter: QuestFilterInput
+  orderBy: [QuestOrderByInput!]
+  skip: Int
+  take: Int
+}
+
+type QuestMaxAggregate {
+  authorId: String
+  createdAt: DateTime
+  description: String
+  id: String
+  isDraft: Boolean
+  title: String
+}
+
+type QuestMinAggregate {
+  authorId: String
+  createdAt: DateTime
+  description: String
+  id: String
+  isDraft: Boolean
+  title: String
+}
+
+input QuestOrderByInput {
+  direction: SortOrder! = asc
+  field: QuestOrderField!
+}
+
+enum QuestOrderField {
+  CreatedAt
+  Title
+}
+
+type QuestPage {
+  items: [Quest!]!
+  totalCount: Int!
+}
+
+enum QuestPassAvailabilityStatus {
+  ALREADY_COMPLETED
+  AVAILABLE
+  DRAFT_ADMIN_PREVIEW
+}
+
+type QuestPassStatusDto {
+  canStart: Boolean!
+  existingResultId: ID
+  persistedOnComplete: Boolean!
+  questId: ID!
+  status: QuestPassAvailabilityStatus!
+}
+
+type QuestResult {
+  completedAt: DateTime!
+  id: ID!
+  quest: Quest!
+  questId: String!
+  score: Int!
+  user: User!
+  userId: String!
+}
+
+type QuestResultArchive {
+  archivedAt: DateTime!
+  archivedBy: User
+  archivedById: String
+  completedAt: DateTime!
+  id: ID!
+  quest: Quest!
+  questId: String!
+  reason: String
+  score: Int!
+  user: User!
+  userId: String!
+}
+
+type QuestResultArchiveAvgAggregate {
+  score: Float
+}
+
+type QuestResultArchiveCountAggregate {
+  _all: Int!
+  archivedAt: Int!
+  archivedById: Int!
+  completedAt: Int!
+  id: Int!
+  questId: Int!
+  reason: Int!
+  score: Int!
+  userId: Int!
+}
+
+input QuestResultArchiveCreateInput {
+  questResultId: ID!
+  reason: String
+}
+
+input QuestResultArchiveFilterInput {
+  archivedById: ID
+  archivedByUserNameContains: String
+  questId: ID
+  questTitleContains: String
+  reasonContains: String
+  userId: ID
+  userNameContains: String
+}
+
+input QuestResultArchiveListArgs {
+  filter: QuestResultArchiveFilterInput
+  orderBy: [QuestResultArchiveOrderByInput!]
+  skip: Int
+  take: Int
+}
+
+type QuestResultArchiveMaxAggregate {
+  archivedAt: DateTime
+  archivedById: String
+  completedAt: DateTime
+  id: String
+  questId: String
+  reason: String
+  score: Int
+  userId: String
+}
+
+type QuestResultArchiveMinAggregate {
+  archivedAt: DateTime
+  archivedById: String
+  completedAt: DateTime
+  id: String
+  questId: String
+  reason: String
+  score: Int
+  userId: String
+}
+
+input QuestResultArchiveOrderByInput {
+  direction: SortOrder! = desc
+  field: QuestResultArchiveOrderField!
+}
+
+enum QuestResultArchiveOrderField {
+  ArchivedAt
+  CompletedAt
+  Id
+  Score
+}
+
+type QuestResultArchivePage {
+  items: [QuestResultArchive!]!
+  totalCount: Int!
+}
+
+type QuestResultArchiveSumAggregate {
+  score: Int
+}
+
+type QuestResultAvgAggregate {
+  score: Float
+}
+
+type QuestResultCountAggregate {
+  _all: Int!
+  completedAt: Int!
+  id: Int!
+  questId: Int!
+  score: Int!
+  userId: Int!
+}
+
+input QuestResultFilterInput {
+  questId: ID
+  scoreMax: Int
+  scoreMin: Int
+  userId: ID
+}
+
+input QuestResultListArgs {
+  filter: QuestResultFilterInput
+  orderBy: [QuestResultOrderByInput!]
+  skip: Int
+  take: Int
+}
+
+type QuestResultMaxAggregate {
+  completedAt: DateTime
+  id: String
+  questId: String
+  score: Int
+  userId: String
+}
+
+type QuestResultMinAggregate {
+  completedAt: DateTime
+  id: String
+  questId: String
+  score: Int
+  userId: String
+}
+
+input QuestResultOrderByInput {
+  direction: SortOrder! = desc
+  field: QuestResultOrderField!
+}
+
+enum QuestResultOrderField {
+  CompletedAt
+  Id
+  Score
+}
+
+type QuestResultPage {
+  items: [QuestResult!]!
+  totalCount: Int!
+}
+
+type QuestResultSumAggregate {
+  score: Int
+}
+
+input QuestUpdateInput {
+  description: String
+  isDraft: Boolean
+  title: String
+}
+
+type Question {
+  _count: QuestionCount!
+  answers: [Answer!]
+  id: ID!
+  order: Int!
+  quest: Quest!
+  questId: String!
+  text: String!
+}
+
+type QuestionAvgAggregate {
+  order: Float
+}
+
+type QuestionCount {
+  answers: Int!
+}
+
+type QuestionCountAggregate {
+  _all: Int!
+  id: Int!
+  order: Int!
+  questId: Int!
+  text: Int!
+}
+
+input QuestionCreateInput {
+  order: Int!
+  questId: ID!
+  text: String!
+}
+
+input QuestionFilterInput {
+  order: Int
+  questId: ID
+  textContains: String
+}
+
+input QuestionListArgs {
+  filter: QuestionFilterInput
+  orderBy: [QuestionOrderByInput!]
+  skip: Int
+  take: Int
+}
+
+type QuestionMaxAggregate {
+  id: String
+  order: Int
+  questId: String
+  text: String
+}
+
+type QuestionMinAggregate {
+  id: String
+  order: Int
+  questId: String
+  text: String
+}
+
+input QuestionOrderByInput {
+  direction: SortOrder! = asc
+  field: QuestionOrderField!
+}
+
+enum QuestionOrderField {
+  Order
+  QuestId
+  Text
+}
+
+type QuestionSumAggregate {
+  order: Int
+}
+
+input QuestionUpdateInput {
+  order: Int
+  text: String
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum SortOrder {
+  asc
+  desc
+}
+
+type User {
+  _count: UserCount!
+  archivedResults: [QuestResultArchive!]
+  authoredQuests: [Quest!]
+  credentials: UserCredentials
+  email: String!
+  id: ID!
+  resultArchive: [QuestResultArchive!]
+  results: [QuestResult!]
+  role: Role!
+  userName: String!
+}
+
+type UserCount {
+  archivedResults: Int!
+  authoredQuests: Int!
+  resultArchive: Int!
+  results: Int!
+}
+
+type UserCountAggregate {
+  _all: Int!
+  email: Int!
+  id: Int!
+  role: Int!
+  userName: Int!
+}
+
+type UserCredentials {
+  passwordHash: String!
+  user: User!
+  userId: ID!
+}
+
+type UserCredentialsCountAggregate {
+  _all: Int!
+  passwordHash: Int!
+  userId: Int!
+}
+
+type UserCredentialsMaxAggregate {
+  passwordHash: String
+  userId: String
+}
+
+type UserCredentialsMinAggregate {
+  passwordHash: String
+  userId: String
+}
+
+input UserFilterInput {
+  emailContains: String
+  role: Role
+  userNameContains: String
+}
+
+input UserListArgs {
+  filter: UserFilterInput
+  orderBy: [UserOrderByInput!]
+  skip: Int
+  take: Int
+}
+
+type UserMaxAggregate {
+  email: String
+  id: String
+  role: Role
+  userName: String
+}
+
+type UserMinAggregate {
+  email: String
+  id: String
+  role: Role
+  userName: String
+}
+
+input UserOrderByInput {
+  direction: SortOrder! = asc
+  field: UserOrderField!
+}
+
+enum UserOrderField {
+  Email
+  Id
+  Role
+  UserName
+}
+
+type UserPage {
+  items: [User!]!
+  totalCount: Int!
+}

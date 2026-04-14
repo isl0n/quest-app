@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+
+.qa-user-add__card {
+  display: block;
+  max-width: 52rem;
+}
+
+.qa-user-add__layout {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.qa-user-add__intro {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.qa-user-add__section-title {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+}
+
+.qa-user-add__section-text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.qa-user-add__form {
+  display: grid;
+  gap: 1rem;
+}
+
+.qa-user-add__fields {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+.qa-user-add__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.qa-user-add__submit-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.qa-user-add__error {
+  border: 1px solid var(--mat-sys-error);
+  border-radius: 0.875rem;
+  background: var(--mat-sys-error-container);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--mat-sys-on-error-container);
+}

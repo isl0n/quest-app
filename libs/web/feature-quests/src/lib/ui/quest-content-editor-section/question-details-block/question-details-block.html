@@ -1,0 +1,199 @@
+<div class="qa-quest-edit__question-details">
+  <section class="qa-quest-edit__detail-section">
+    <div class="qa-quest-edit__detail-header">
+      <h3 class="qa-quest-edit__detail-title">Ответы</h3>
+      <p class="qa-quest-edit__detail-text">
+        Здесь собраны все ответы для выбранного вопроса. Их можно добавлять, изменять и удалять прямо в этом разделе.
+      </p>
+    </div>
+
+    @if (answers().length > 0) {
+      <div class="qa-quest-edit__answer-list" role="list">
+        @for (answer of answers(); track answer.id) {
+          <div class="qa-quest-edit__answer-row" role="listitem">
+            <div class="qa-quest-edit__answer-main">
+              <div class="qa-quest-edit__answer-copy">
+                <p class="qa-quest-edit__answer-text">{{ answer.text }}</p>
+              </div>
+
+              <div class="qa-quest-edit__answer-actions">
+                <button
+                  type="button"
+                  mat-button
+                  class="qa-quest-edit__answer-edit-action"
+                  (click)="handleStartAnswerEdit(answer)"
+                  [disabled]="
+                    isQuestionSubmitting() ||
+                    isQuestionUpdating() ||
+                    isAnswerSubmitting() ||
+                    isAnswerUpdating() ||
+                    isPageSubmitting() ||
+                    hasPendingDelete()
+                  "
+                >
+                  <mat-icon>{{ isAnswerEditing(answer.id) ? 'close' : 'edit' }}</mat-icon>
+                  {{ isAnswerEditing(answer.id) ? 'Скрыть редактор' : 'Изменить ответ' }}
+                </button>
+
+                <button
+                  type="button"
+                  mat-button
+                  class="qa-quest-edit__answer-delete-action"
+                  (click)="handleConfirmAnswerDelete(answer)"
+                  [disabled]="
+                    isQuestionSubmitting() ||
+                    isQuestionUpdating() ||
+                    isAnswerSubmitting() ||
+                    isAnswerUpdating() ||
+                    isPageSubmitting() ||
+                    hasPendingDelete()
+                  "
+                >
+                  <mat-icon>{{
+                    isAnswerDeleting(answer.id) ? 'hourglass_top' : 'delete'
+                  }}</mat-icon>
+                  {{ isAnswerDeleting(answer.id) ? 'Удаляем…' : 'Удалить ответ' }}
+                </button>
+              </div>
+            </div>
+
+            <div class="qa-quest-edit__answer-side">
+              <span
+                class="qa-quest-edit__answer-state"
+                [class.qa-quest-edit__answer-state_correct]="answer.isCorrect"
+              >
+                <mat-icon>{{
+                  answer.isCorrect ? 'check_circle' : 'radio_button_unchecked'
+                }}</mat-icon>
+                {{ answer.isCorrect ? 'Правильный' : 'Обычный' }}
+              </span>
+            </div>
+
+            @if (isAnswerEditing(answer.id)) {
+              <qa-answer-edit-form
+                [answerId]="answer.id"
+                [form]="answerUpdateForm()"
+                [answerTextControl]="answerUpdateTextControl()"
+                [isCorrectControl]="answerUpdateIsCorrectControl()"
+                [answerTextErrorMessage]="answerUpdateTextErrorMessage()"
+                [submitErrorMessage]="answerUpdateSubmitErrorMessage()"
+                [isAnswerUpdating]="isAnswerUpdating()"
+                [isQuestionSubmitting]="isQuestionSubmitting()"
+                [isQuestionUpdating]="isQuestionUpdating()"
+                [isAnswerSubmitting]="isAnswerSubmitting()"
+                [isPageSubmitting]="isPageSubmitting()"
+                [hasPendingDelete]="hasPendingDelete()"
+                (cancelEdit)="handleCancelAnswerEdit()"
+                (submitEdit)="handleSubmitAnswerUpdate(answer.id)"
+              />
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="qa-quest-edit__detail-empty">
+        <p class="qa-quest-edit__detail-empty-text">У этого вопроса пока нет ответов.</p>
+      </div>
+    }
+  </section>
+
+  <section class="qa-quest-edit__detail-section">
+    <div class="qa-quest-edit__detail-header">
+      <h3 class="qa-quest-edit__detail-title">Работа с вопросом</h3>
+      <p class="qa-quest-edit__detail-text">
+        Изменяйте текст и порядок вопроса, добавляйте ответы или удаляйте их, не покидая страницу.
+      </p>
+    </div>
+
+    <div class="qa-quest-edit__question-actions">
+      <button
+        type="button"
+        mat-stroked-button
+        (click)="handleStartEdit()"
+        [disabled]="
+          isQuestionSubmitting() ||
+          isPageSubmitting() ||
+          isQuestionUpdating() ||
+          isAnswerSubmitting() ||
+          isAnswerUpdating() ||
+          hasPendingDelete()
+        "
+      >
+        <mat-icon>{{ isEditing() ? 'close' : 'edit' }}</mat-icon>
+        {{ isEditing() ? 'Скрыть редактор' : 'Изменить вопрос' }}
+      </button>
+
+      <button
+        type="button"
+        mat-stroked-button
+        (click)="handleToggleAnswerCreate()"
+        [disabled]="
+          isQuestionSubmitting() ||
+          isPageSubmitting() ||
+          isQuestionUpdating() ||
+          isAnswerSubmitting() ||
+          isAnswerUpdating() ||
+          hasPendingDelete()
+        "
+      >
+        <mat-icon>{{ isAnswerCreateOpen() ? 'close' : 'add_circle' }}</mat-icon>
+        {{ isAnswerCreateOpen() ? 'Скрыть форму ответа' : 'Добавить ответ' }}
+      </button>
+
+      <button
+        type="button"
+        mat-stroked-button
+        class="qa-quest-edit__question-delete"
+        (click)="handleConfirmDelete()"
+        [disabled]="
+          isQuestionSubmitting() ||
+          isPageSubmitting() ||
+          isQuestionUpdating() ||
+          isAnswerSubmitting() ||
+          isAnswerUpdating() ||
+          hasPendingDelete()
+        "
+      >
+        <mat-icon>{{ isDeleting() ? 'hourglass_top' : 'delete' }}</mat-icon>
+        {{ isDeleting() ? 'Удаляем…' : 'Удалить вопрос' }}
+      </button>
+    </div>
+
+    @if (isEditing()) {
+      <qa-question-edit-form
+        [questionId]="questionId()"
+        [currentQuestionOrder]="currentQuestionOrder()"
+        [form]="form()"
+        [questionTextControl]="questionTextControl()"
+        [questionOrderControl]="questionOrderControl()"
+        [questionTextErrorMessage]="questionTextErrorMessage()"
+        [questionOrderErrorMessage]="questionOrderErrorMessage()"
+        [submitErrorMessage]="submitErrorMessage()"
+        [isQuestionUpdating]="isQuestionUpdating()"
+        [isQuestionSubmitting]="isQuestionSubmitting()"
+        [isPageSubmitting]="isPageSubmitting()"
+        [hasPendingDelete]="hasPendingDelete()"
+        (cancelEdit)="handleCancelEdit()"
+        (submitEdit)="handleSubmitEdit()"
+      />
+    }
+
+    @if (isAnswerCreateOpen()) {
+      <qa-create-answer-panel
+        [questionOrder]="currentQuestionOrder()"
+        [questionText]="questionText()"
+        [form]="answerCreateForm()"
+        [answerTextControl]="answerTextControl()"
+        [isCorrectControl]="isCorrectControl()"
+        [answerTextErrorMessage]="answerTextErrorMessage()"
+        [submitErrorMessage]="answerSubmitErrorMessage()"
+        [isAnswerSubmitting]="isAnswerSubmitting()"
+        [isPageSubmitting]="isPageSubmitting()"
+        [isQuestionUpdating]="isQuestionUpdating()"
+        [hasPendingDelete]="hasPendingDelete()"
+        (cancelRequested)="handleCancelAnswerCreate()"
+        (submitForm)="handleSubmitAnswerCreate()"
+      />
+    }
+  </section>
+</div>

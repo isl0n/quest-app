@@ -1,0 +1,40 @@
+# Project-scoped Codex config for quest-app.
+#
+# Назначение:
+# - этот файл используется локальным агентом Codex в trusted project;
+# - он задаёт только runtime / sandbox / MCP-настройки;
+# - поведенческие и архитектурные правила проекта хранятся в AGENTS.md.
+#
+# Принципы:
+# - основной сценарий: локальный агент работает прямо в workspace репозитория;
+# - project-scoped .codex/config.toml применяется на уровне проекта;
+# - один и тот же config используется Codex CLI и IDE extension;
+# - секреты не хранятся в репозитории.
+#
+# Context7:
+# - подключён как optional HTTP MCP server;
+# - ключ берётся из переменной окружения CONTEXT7_API_KEY;
+# - Context7 нужен для version-sensitive вопросов по стеку проекта,
+#   но не переопределяет docs/**, prisma/schema.prisma и фактические паттерны репозитория.
+#
+# Nx MCP:
+# - используется как optional MCP server для понимания структуры workspace,
+#   проектов, target-ов и зависимостей.
+#
+# Если в будущем понадобится OAuth-capable MCP flow именно в Codex,
+# Codex поддерживает OAuth для streamable HTTP MCP servers через codex mcp login.
+# Для текущего проекта оставляем более простой API-key/header flow.
+
+model = "gpt-5.4"
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+network_access = false
+
+[mcp_servers.nx-mcp]
+command = "npx"
+args = ["nx-mcp@latest", "--minimal"]
+startup_timeout_sec = 20
+tool_timeout_sec = 60
+required = false
